@@ -101,13 +101,25 @@ export function Membership({selected,select}) {
 }
 
 export function PartnerForm({submit}) {
- return <form className="checkout-form account-form" onSubmit={event=>{event.preventDefault();submit(Object.fromEntries(new FormData(event.currentTarget)))}}>
-  <p>Ký gửi trang phục thiết kế hoặc hợp tác thương hiệu cùng Velora.</p>
-  <label>Hình thức hợp tác<select name="type"><option>Ký gửi trang phục</option><option>Hợp tác thương hiệu</option></select></label>
+ const [rentalPrice,setRentalPrice] = useState(450000)
+ const [rentalCount,setRentalCount] = useState(3)
+ const income = Math.max(0,rentalPrice) * Math.max(0,rentalCount) * .6
+ const veloraShare = Math.max(0,rentalPrice) * Math.max(0,rentalCount) * .4
+ return <form className="checkout-form account-form partner-form" onSubmit={event=>{event.preventDefault();submit({...Object.fromEntries(new FormData(event.currentTarget)),estimatedIncome:income})}}>
+  <p>Ký gửi váy áo thiết kế để cùng Velora khai thác vòng đời trang phục. Doanh thu mỗi lượt thuê được chia 60% cho chủ tủ đồ và 40% cho Velora.</p>
+  <label>Hình thức hợp tác<select name="type"><option>Ký gửi tủ đồ</option><option>Hợp tác thương hiệu / KOL</option></select></label>
   <label>Họ tên hoặc tên thương hiệu<input name="name" required/></label>
   <label>Email liên hệ<input name="email" type="email" required/></label>
   <label>Số điện thoại<input name="phone" type="tel" required pattern="[+0-9 .]{8,18}"/></label>
-  <label>Thông tin bổ sung<textarea name="note" rows="3"/></label>
-  <button className="button primary">Lưu đăng ký đối tác</button>
+  <label>Link mạng xã hội hoặc portfolio<input name="portfolio" type="url" placeholder="https://"/></label>
+  <label>Số thiết kế dự kiến ký gửi<input name="items" type="number" min="1" defaultValue="3" required/></label>
+  <section className="income-estimator" aria-label="Ước tính thu nhập thụ động">
+   <div><p className="eyebrow">ƯỚC TÍNH THU NHẬP THỤ ĐỘNG</p><h3>{money(income)} <span>/ tháng</span></h3></div>
+   <label>Giá thuê dự kiến / lượt<input type="number" min="0" step="10000" value={rentalPrice} onChange={event=>setRentalPrice(Number(event.target.value))}/></label>
+   <label>Số lượt thuê / tháng<input type="number" min="0" value={rentalCount} onChange={event=>setRentalCount(Number(event.target.value))}/></label>
+   <div className="income-breakdown"><span>Chủ tủ đồ 60% <b>{money(income)}</b></span><span>Velora 40% <b>{money(veloraShare)}</b></span></div>
+  </section>
+  <label>Thông tin bổ sung<textarea name="note" rows="3" placeholder="Loại trang phục, thương hiệu, tình trạng thiết kế..."/></label>
+  <button className="button primary">Gửi đăng ký ký gửi</button>
  </form>
 }

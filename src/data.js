@@ -34,7 +34,7 @@ export function returnDate(start,days) {
  return date.toLocaleDateString('vi-VN')
 }
 export const outletPrice = product => product.outlet ? Math.round(product.sale * .3) : product.sale
-export const itemPrice = item => item.mode==='rent' ? item.product.rent*item.days : item.price ?? item.product.sale
+export const itemPrice = item => item.mode==='rent' ? item.product.rent*item.days+(item.backupFee ?? 0) : item.price ?? item.product.sale
 export function totals(items,coupon) {
  let subtotal=0, rental=0, deposit=0
  for(const item of items){
