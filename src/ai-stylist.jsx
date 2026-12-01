@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Bot, Send, Sparkles, X } from "lucide-react";
-import { money, photo, products } from "./data.js";
+import { money, photo, products, recoverImage } from "./data.js";
 
 const greeting = {
   id: "greeting",
@@ -81,7 +81,7 @@ function ProductSuggestion({ product }) {
 
   return (
     <article className="stylist-product">
-      <img src={photo(product.image)} alt={product.subtitle} />
+      <img src={photo(product.image)} alt={product.subtitle} onError={recoverImage} />
       <div>
         <small>{product.brand}</small>
         <h3>{product.name}</h3>

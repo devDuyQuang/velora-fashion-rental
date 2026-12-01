@@ -38,6 +38,7 @@ import {
   totals,
   outletPrice,
   itemPrice,
+  recoverImage,
 } from "./data.js";
 import {
   Navigation,
@@ -270,9 +271,6 @@ function App() {
         key={path}
         orders={orders}
         initial={path.split("/")[2] || ""}
-        updateStage={(code, stage) =>
-          setOrders(orders.map((o) => (o.code === code ? { ...o, stage } : o)))
-        }
       />
     );
   else if (path === "/support" || path.startsWith("/support/"))
@@ -292,7 +290,7 @@ function App() {
         <p>
           Mã đơn hàng <b>#{path.split("/")[2]}</b>
         </p>
-        <p>Đơn hàng đã được lưu trên trình duyệt này.</p>
+        <p>Đơn hàng của bạn đã được ghi nhận.</p>
         <a className="button primary" href={"#/track/" + path.split("/")[2]}>
           Theo dõi đơn hàng
         </a>
@@ -381,7 +379,7 @@ function App() {
                   {results.length ? (
                     results.slice(0, 5).map((p) => (
                       <a href={"#/product/" + p.id} key={p.id}>
-                        <img src={photo(p.image)} alt="" />
+                        <img src={photo(p.image)} alt="" onError={recoverImage} />
                         <span>
                           {p.name}
                           <small>{p.subtitle}</small>
@@ -432,7 +430,7 @@ function App() {
                 { ...data, date: new Date().toISOString() },
               ]);
               setModal(null);
-              setNotice("Đã lưu đăng ký ký gửi trên thiết bị này");
+              setNotice("Đăng ký ký gửi đã được ghi nhận");
             }}
           />
         </Modal>
@@ -476,12 +474,13 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
         <article className="product-card" key={p.id}>
           <div className="card-media">
             <a className="product-image" href={`#/product/${p.id}/${mode}`}>
-              <img src={photo(p.image)} alt={p.subtitle} loading="lazy" />
+              <img src={photo(p.image)} alt={p.subtitle} loading="lazy" onError={recoverImage} />
               <img
                 className="alternate"
                 src={photo(p.image, true)}
                 alt=""
                 loading="lazy"
+                onError={recoverImage}
               />
               <span className={"badge " + (mode === "rent" ? "hot" : "")}>
                 {mode === "rent" ? "-50%" : p.outlet ? "-70%" : "Mới"}
@@ -633,6 +632,7 @@ function Catalog({ path, query, products, ...gridProps }) {
   const [mode, setMode] = useState(path === "/buy" ? "buy" : "rent");
   const [filters, setFilters] = useState(() => Object.fromEntries(params));
   const [sort, setSort] = useState("popular");
+  const [filterOpen, setFilterOpen] = useState(false);
   const [min, max] = filters.range
     ? filters.range.split("-").map(Number)
     : [0, Infinity];
@@ -658,6 +658,14 @@ function Catalog({ path, query, products, ...gridProps }) {
           ? b.id - a.id
           : b.popularity - a.popularity,
     );
+  React.useEffect(() => {
+    if (!filterOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setFilterOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [filterOpen]);
   const title = {
     "/rent": "Thuê trang phục",
     "/buy": "Mua sắm",
@@ -671,10 +679,41 @@ function Catalog({ path, query, products, ...gridProps }) {
         <h1>{title}</h1>
       </div>
       <section className="container section catalog-layout">
-        <aside className="catalog-filters" aria-label="Bộ lọc sản phẩm">
-          <h2>
-            <SlidersHorizontal size={18} /> Bộ lọc
-          </h2>
+        <button
+          type="button"
+          className="filter-drawer-toggle button secondary"
+          aria-controls="catalog-filters"
+          aria-expanded={filterOpen}
+          onClick={() => setFilterOpen(true)}
+        >
+          <SlidersHorizontal size={17} /> Bộ lọc
+        </button>
+        {filterOpen && (
+          <button
+            type="button"
+            className="filter-drawer-backdrop"
+            aria-label="Đóng bộ lọc"
+            onClick={() => setFilterOpen(false)}
+          />
+        )}
+        <aside
+          id="catalog-filters"
+          className={"catalog-filters " + (filterOpen ? "is-open" : "")}
+          aria-label="Bộ lọc sản phẩm"
+        >
+          <div className="filter-heading">
+            <h2>
+              <SlidersHorizontal size={18} /> Bộ lọc
+            </h2>
+            <button
+              type="button"
+              className="filter-close icon-button"
+              aria-label="Đóng bộ lọc"
+              onClick={() => setFilterOpen(false)}
+            >
+              <X size={19} />
+            </button>
+          </div>
           <CustomDropdown
             label="Loại dịch vụ"
             value={mode}
@@ -715,9 +754,14 @@ function Catalog({ path, query, products, ...gridProps }) {
               onChange={(value) => change("sale", value)}
             />
           )}
-          <button className="button secondary" onClick={() => setFilters({})}>
-            Xóa bộ lọc
-          </button>
+          <div className="filter-actions">
+            <button type="button" className="button secondary" onClick={() => setFilters({})}>
+              Xóa bộ lọc
+            </button>
+            <button type="button" className="button primary filter-apply" onClick={() => setFilterOpen(false)}>
+              Xem {filtered.length} thiết kế
+            </button>
+          </div>
         </aside>
         <div>
           <div className="catalog-toolbar">
@@ -766,6 +810,7 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
               className="detail-img"
               src={photo(product.image, active === 1)}
               alt={product.subtitle + " · " + views[active]}
+              onError={recoverImage}
             />
             <FavoriteButton
               product={product}
@@ -781,7 +826,7 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
                 onClick={() => setActive(i)}
               >
                 <span className={"thumb-image view-" + i}>
-                  <img src={photo(product.image, i === 1)} alt="" />
+                  <img src={photo(product.image, i === 1)} alt="" onError={recoverImage} />
                 </span>
                 {label}
               </button>
@@ -1102,6 +1147,7 @@ function Cart({
                         <img
                           src={photo(i.product.image)}
                           alt={i.product.subtitle}
+                          onError={recoverImage}
                         />
                       </a>
                       <div>
@@ -1272,11 +1318,6 @@ function Cart({
                   </label>
                 ))}
               </fieldset>
-              {payment !== payments[2] && (
-                <p className="muted">
-                  Phương thức thanh toán mô phỏng. Không có giao dịch thực.
-                </p>
-              )}
               <div className="calculation">
                 {[
                   ["Tạm tính", summary.subtotal],
@@ -1301,7 +1342,7 @@ function Cart({
   );
 }
 
-function Tracking({ orders, initial, updateStage }) {
+function Tracking({ orders, initial }) {
   const [input, setInput] = useState(initial);
   const [query, setQuery] = useState(initial);
   const found = query ? orders.filter((o) => o.code === query) : orders;
@@ -1331,8 +1372,8 @@ function Tracking({ orders, initial, updateStage }) {
         {!found.length && (
           <p className="empty">
             {query
-              ? "Không tìm thấy mã đơn hàng trên trình duyệt này."
-              : "Chưa có đơn hàng nào trên trình duyệt này."}
+              ? "Không tìm thấy mã đơn hàng."
+              : "Bạn chưa có đơn hàng nào."}
           </p>
         )}
         {found.map((o) => {
@@ -1377,25 +1418,6 @@ function Tracking({ orders, initial, updateStage }) {
                   )
                   .join(" · ")}
               </p>
-              <details className="demo-controls">
-                <summary>Mô phỏng tiến trình đơn</summary>
-                <div className="actions">
-                  <button
-                    className="button secondary"
-                    disabled={stage === steps.length - 1}
-                    onClick={() => updateStage(o.code, stage + 1)}
-                  >
-                    Chuyển sang bước tiếp theo
-                  </button>
-                  <button
-                    className="button secondary"
-                    disabled={stage === 0}
-                    onClick={() => updateStage(o.code, 0)}
-                  >
-                    Đặt lại tiến trình
-                  </button>
-                </div>
-              </details>
             </article>
           );
         })}
@@ -1425,7 +1447,7 @@ function Policy({ focus }) {
         <h2 id="steam">Giặt hấp TrueSteam</h2>
         <p>
           Trang phục được kiểm tra, giặt hấp và giữ phom trước khi bàn giao theo
-          quy trình dịch vụ minh họa.
+          quy trình TrueSteam trước khi giao đến khách hàng.
         </p>
         <h2>Tiền cọc thế chân</h2>
         <p>
@@ -1540,9 +1562,7 @@ function Account({ account, save }) {
           Email
           <input type="email" required name="email" autoComplete="email" />
         </label>
-        <p className="muted">
-          Tài khoản mô phỏng được lưu trên trình duyệt này.
-        </p>
+        <p className="muted">Đăng nhập để lưu thông tin và đặt hàng nhanh hơn.</p>
         <button className="button primary">
           {register ? "Đăng ký" : "Đăng nhập"}
         </button>

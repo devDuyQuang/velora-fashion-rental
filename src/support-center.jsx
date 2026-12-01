@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   BriefcaseBusiness,
   CircleHelp,
+  ChevronDown,
   CreditCard,
   Droplets,
   HeartHandshake,
@@ -83,7 +84,7 @@ function Returns() {
 }
 
 function CircularPolicy() {
-  return <><ArticleHeader eyebrow="THỜI TRANG TUẦN HOÀN" title="Chính sách thanh lý" description="Mô hình thanh lý giúp các thiết kế chất lượng được kéo dài vòng đời và tiếp cận khách hàng mới." /><div className="impact-callout"><Recycle size={28}/><div><h2>Tối ưu vòng đời sản phẩm</h2><p>Sau chu kỳ cho thuê, mỗi thiết kế được kiểm tra chất lượng, làm sạch và đưa vào danh mục Outlet khi phù hợp. Khách hàng có thêm lựa chọn giá tốt, còn trang phục tiếp tục được sử dụng có trách nhiệm.</p></div></div><div className="support-copy"><h2>Quy trình thanh lý</h2><p>Velora rà soát tình trạng, chụp lại ảnh thực tế, công khai giá thanh lý và phân loại rõ các dấu hiệu sử dụng. Sản phẩm không đạt tiêu chuẩn tiếp tục sử dụng sẽ được chuyển sang kênh tái chế phù hợp.</p><h2>Với đối tác ký gửi</h2><p>Thiết kế được thống nhất phương án thanh lý trước khi niêm yết. Báo cáo doanh thu được lưu cùng hồ sơ ký gửi trên bản demo này.</p></div></>;
+  return <><ArticleHeader eyebrow="THỜI TRANG TUẦN HOÀN" title="Chính sách thanh lý" description="Mô hình thanh lý giúp các thiết kế chất lượng được kéo dài vòng đời và tiếp cận khách hàng mới." /><div className="impact-callout"><Recycle size={28}/><div><h2>Tối ưu vòng đời sản phẩm</h2><p>Sau chu kỳ cho thuê, mỗi thiết kế được kiểm tra chất lượng, làm sạch và đưa vào danh mục Outlet khi phù hợp. Khách hàng có thêm lựa chọn giá tốt, còn trang phục tiếp tục được sử dụng có trách nhiệm.</p></div></div><div className="support-copy"><h2>Quy trình thanh lý</h2><p>Velora rà soát tình trạng, chụp lại ảnh thực tế, công khai giá thanh lý và phân loại rõ các dấu hiệu sử dụng. Sản phẩm không đạt tiêu chuẩn tiếp tục sử dụng sẽ được chuyển sang kênh tái chế phù hợp.</p><h2>Với đối tác ký gửi</h2><p>Thiết kế được thống nhất phương án thanh lý trước khi niêm yết, đồng thời đi kèm báo cáo doanh thu minh bạch theo từng sản phẩm.</p></div></>;
 }
 
 function Terms() {
@@ -108,7 +109,7 @@ function TrueSteam() {
 }
 
 function Privacy() {
-  return <><ArticleHeader eyebrow="DỮ LIỆU CÁ NHÂN" title="Chính sách bảo mật" description="Velora tôn trọng và bảo vệ thông tin bạn cung cấp trong quá trình sử dụng dịch vụ." /><div className="support-copy"><h2>Thông tin được thu thập</h2><p>Thông tin liên hệ, địa chỉ nhận đồ, ghi chú số đo và lịch sử đơn hàng được dùng để vận hành và hỗ trợ đơn của bạn.</p><h2>Cách sử dụng</h2><p>Thông tin được dùng cho xác nhận đơn, giao nhận, đổi size và chăm sóc khách hàng. Velora không dùng thông tin này cho mục đích ngoài phạm vi dịch vụ mô phỏng.</p><h2>Quyền của bạn</h2><p>Bạn có thể yêu cầu cập nhật thông tin trong đơn. Dữ liệu của phiên demo được lưu cục bộ trên thiết bị.</p></div></>;
+  return <><ArticleHeader eyebrow="DỮ LIỆU CÁ NHÂN" title="Chính sách bảo mật" description="Velora tôn trọng và bảo vệ thông tin bạn cung cấp trong quá trình sử dụng dịch vụ." /><div className="support-copy"><h2>Thông tin được thu thập</h2><p>Thông tin liên hệ, địa chỉ nhận đồ, ghi chú số đo và lịch sử đơn hàng được dùng để vận hành và hỗ trợ đơn của bạn.</p><h2>Cách sử dụng</h2><p>Thông tin được dùng cho xác nhận đơn, giao nhận, đổi size và chăm sóc khách hàng. Velora chỉ sử dụng thông tin trong phạm vi cần thiết để phục vụ đơn hàng.</p><h2>Quyền của bạn</h2><p>Bạn có thể yêu cầu cập nhật thông tin trong đơn và nhận hỗ trợ từ đội ngũ chăm sóc khách hàng khi cần.</p></div></>;
 }
 
 function Careers() {
@@ -137,16 +138,22 @@ const content = {
 export function SupportCenter({ initialTab = "how-to-rent" }) {
   const fallback = supportTabs.some((tab) => tab.id === initialTab) ? initialTab : "how-to-rent";
   const [active, setActive] = useState(fallback);
-  useEffect(() => setActive(fallback), [fallback]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setActive(fallback); setMenuOpen(false); }, [fallback]);
   const ActiveContent = content[active];
+  const selectedTab = supportTabs.find((tab) => tab.id === active);
+  const SelectedIcon = selectedTab.icon;
 
-  return <>
+  return <div className="support-page">
     <div className="page-banner support-banner"><p className="eyebrow">HỖ TRỢ VELORA</p><h1>Trung tâm Hỗ trợ & Chính sách</h1><p>Mọi thông tin để thuê đồ tự tin, thuận tiện và có trách nhiệm hơn.</p></div>
     <section className="container section support-layout">
-      <nav className="support-tabs" aria-label="Danh mục hỗ trợ">
-        {supportTabs.map(({ id, label, icon: Icon }) => <a href={supportHref(id)} className={id === active ? "active" : ""} aria-current={id === active ? "page" : undefined} key={id} onClick={() => setActive(id)}><Icon size={17}/><span>{label}</span></a>)}
+      <nav className={'support-tabs' + (menuOpen ? ' support-tabs-open' : '')} aria-label="Danh mục hỗ trợ">
+        <button type="button" className="support-menu-toggle" aria-expanded={menuOpen} aria-controls="support-menu-items" onClick={() => setMenuOpen(!menuOpen)}><span className="support-menu-label">DANH MỤC HỖ TRỢ</span><span className="support-menu-current"><SelectedIcon size={17}/><span>{selectedTab.label}</span><ChevronDown className="support-menu-chevron" size={18}/></span></button>
+        <div id="support-menu-items" className="support-menu-items">
+          {supportTabs.map(({ id, label, icon: Icon }) => <a href={supportHref(id)} className={id === active ? "active" : ""} aria-current={id === active ? "page" : undefined} key={id} onClick={() => { setActive(id); setMenuOpen(false); }}><Icon size={17}/><span>{label}</span></a>)}
+        </div>
       </nav>
       <article className="support-content support-content-enter" key={active}><ActiveContent /></article>
     </section>
-  </>;
+  </div>;
 }
