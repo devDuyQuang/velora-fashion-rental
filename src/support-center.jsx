@@ -48,7 +48,7 @@ function RentalGuide() {
  return <><ArticleHeader eyebrow="RENT WITH VELORA" title="How to Rent" description="Choose your look, try it on with AI, and book flexible rental dates for your event." /><ol className="support-steps">
  <li><b>Choose a design &amp; try it on with AI</b><span>Filter by occasion, style and size (S/M/L), view real-time availability and preview your look with AI Virtual Try-On.</span></li>
  <li><b>Book your rental (first payment)</b><span>Choose your delivery date and a 1-day, 3-day or monthly membership rental, then pay 50% of the rental fee to reserve your outfit.</span></li>
- <li><b>Receive your outfit (second payment)</b><span>Before delivery, pay the remaining 50% of the rental fee plus a deposit of 50% of the retail price. Your outfit is sanitized with TrueSteam, sealed for hygiene and delivered to your door.</span></li>
+ <li><b>Receive your outfit (second payment)</b><span>Before delivery, complete the remaining 50% rental fee + 50% retail value deposit (along with a photo of your Citizen ID / CCCD). Your outfit is sanitized with TrueSteam, sealed with a hygiene tag, and delivered right to your door.</span></li>
  <li><b>Return &amp; receive your deposit</b><span>Return the outfit on time, in its original condition and with all accessories to receive 100% of your deposit within 3 business days after quality control.</span></li></ol></>;
 }
 function FAQ() {
