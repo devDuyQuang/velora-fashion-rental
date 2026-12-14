@@ -5,14 +5,14 @@ import { money, photo, products, recoverImage } from "./data.js";
 const greeting = {
   id: "greeting",
   role: "stylist",
-  text: "Chào bạn! Mình là AI Stylist của Velora. Bạn sắp đi tiệc, chụp ảnh hay sự kiện nào? Hãy chọn gợi ý bên dưới hoặc nhắn số đo để mình phối đồ chuẩn dáng nhé!",
+  text: "Hello! I’m Velora’s AI Stylist. Are you dressing for a party, photoshoot or special event? Choose a suggestion below or share your measurements for a tailored recommendation!",
 };
 
 const quickReplies = [
-  "Tư vấn đầm dự tiệc cưới",
-  "Gợi ý trang phục theo số đo & dáng người",
-  "Chính sách thuê & Giặt hấp TrueSteam",
-  "Ưu đãi dành riêng cho KOL / Hội viên",
+  "Find a wedding guest dress",
+  "Recommend a look for my measurements",
+  "Rental policy & TrueSteam care",
+  "KOL & membership offers",
 ];
 
 function createId() {
@@ -27,17 +27,22 @@ function chooseReply(question) {
     .replaceAll("đ", "d");
 
   if (
+    normalized.includes("wedding") ||
+    normalized.includes("party dress") ||
     normalized.includes("cuoi") ||
     normalized.includes("dam du tiec") ||
     normalized.includes("du tiec")
   ) {
     return {
-      text: "Cho tiệc cưới, mình gợi ý một thiết kế có phom dài thanh lịch. Chọn size theo vòng ngực là chính, Velora hỗ trợ ghi chú bóp eo hoặc lên lai miễn phí.",
+      text: "For a wedding, consider an elegant long silhouette. Choose your size using the size guide and your bust measurement.",
       product: products.find((product) => product.id === 7),
     };
   }
 
   if (
+    normalized.includes("measurement") ||
+    normalized.includes("height") ||
+    normalized.includes("weight") ||
     normalized.includes("so do") ||
     normalized.includes("dang nguoi") ||
     normalized.includes("chieu cao") ||
@@ -45,34 +50,39 @@ function chooseReply(question) {
     normalized.includes("size")
   ) {
     return {
-      text: "Bạn cho mình chiều cao, cân nặng và số đo ngực – eo – hông nhé. Nếu chưa có đủ số đo, hãy chọn size theo vòng ngực, sau đó ghi chú điều chỉnh eo hoặc lai váy khi đặt thuê.",
+      text: "Please share your height, weight and bust, waist and hip measurements. If you do not have all your measurements, choose by bust size and consult our size guide.",
     };
   }
 
   if (
+    normalized.includes("policy") ||
+    normalized.includes("rental") ||
+    normalized.includes("cleaning") ||
     normalized.includes("chinh sach") ||
     normalized.includes("giat") ||
     normalized.includes("truesteam") ||
     normalized.includes("coc")
   ) {
     return {
-      text: "Quy trình thuê gồm chọn đồ, chọn lịch nhận và gói thuê, nhận đồ đã giặt hấp TrueSteam, rồi trả đúng hẹn. Tiền cọc được hoàn 100% khi trang phục trả đúng hạn và nguyên trạng.",
+      text: "Choose a look and rental dates, receive your TrueSteam-cleaned outfit, then return it on time. Your deposit is fully refundable when the outfit is returned on time and in its original condition.",
     };
   }
 
   if (
+    normalized.includes("membership") ||
+    normalized.includes("offer") ||
     normalized.includes("kol") ||
     normalized.includes("hoi vien") ||
     normalized.includes("uu dai") ||
     normalized.includes("giam gia")
   ) {
     return {
-      text: "Mã KOL50 giảm 50% phí thuê trong đơn thuê đầu tiên. Gói Basic Member có giá 399.000 ₫/tháng và Pro Member có giá 699.000 ₫/tháng; bạn có thể xem đầy đủ quyền lợi tại trang Gói hội viên.",
+      text: "KOL50 offers 50% off your first rental. Basic Membership is 399,000 VND/month and Pro Membership is 699,000 VND/month. See the Membership page for full benefits.",
     };
   }
 
   return {
-    text: "Mình có thể phối theo dịp, số đo và ngân sách. Bạn cho mình biết sự kiện, ngày cần đồ và phong cách bạn thích như thanh lịch, cá tính hay tối giản nhé.",
+    text: "I can suggest looks for your occasion, measurements and budget. Tell me about your event, date and preferred style.",
   };
 }
 
@@ -85,8 +95,8 @@ function ProductSuggestion({ product }) {
       <div>
         <small>{product.brand}</small>
         <h3>{product.name}</h3>
-        <p>Thuê 3 ngày {money(product.rent * 3)}</p>
-        <a href={`#/product/${product.id}/rent`}>Xem ngay</a>
+        <p>3-day rental {money(product.rent * 3)}</p>
+        <a href={`#/product/${product.id}/rent`}>View Now</a>
       </div>
     </article>
   );
@@ -99,7 +109,7 @@ export function AIStylist() {
   const [messages, setMessages] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("velora.stylist.messages"));
-      return Array.isArray(saved) && saved.length ? saved : [greeting];
+      return Array.isArray(saved) && saved.length ? saved.map(message => message.id === "greeting" ? greeting : message) : [greeting];
     } catch {
       return [greeting];
     }
@@ -159,43 +169,43 @@ export function AIStylist() {
   };
 
   return (
-    <aside ref={chatRef} className="stylist-widget" aria-label="AI Stylist Tư Vấn Trang Phục">
+    <aside ref={chatRef} className="stylist-widget" aria-label="AI Fashion Assistant">
       {open && (
-        <section className="stylist-panel" aria-label="Cuộc trò chuyện với AI Stylist">
+        <section className="stylist-panel" aria-label="AI Stylist conversation">
           <header className="stylist-header">
             <div className="stylist-mark"><Sparkles size={18} /></div>
             <div>
               <h2>AI Stylist</h2>
-              <p><span />Đang hoạt động</p>
+              <p><span />Online</p>
             </div>
-            <button type="button" className="stylist-close" aria-label="Đóng AI Stylist" onClick={() => setOpen(false)}>
+            <button type="button" className="stylist-close" aria-label="Close AI Stylist" onClick={() => setOpen(false)}>
               <X size={20} />
             </button>
           </header>
-          <div className="stylist-feed" ref={feedRef} role="log" aria-live="polite" aria-label="Tin nhắn AI Stylist">
+          <div className="stylist-feed" ref={feedRef} role="log" aria-live="polite" aria-label="AI Stylist messages">
             {messages.map((message) => (
               <div className={`stylist-message ${message.role}`} key={message.id}>
                 <p>{message.text}</p>
                 <ProductSuggestion product={message.product} />
               </div>
             ))}
-            {typing && <div className="stylist-message stylist typing" aria-label="AI Stylist đang nhập"><span /><span /><span /></div>}
+            {typing && <div className="stylist-message stylist typing" aria-label="AI Stylist is typing"><span /><span /><span /></div>}
           </div>
-          <div className="stylist-quick" aria-label="Gợi ý nhanh">
+          <div className="stylist-quick" aria-label="Quick replies">
             {quickReplies.map((label) => (
               <button key={label} type="button" disabled={typing} onClick={() => reply(label)}>{label}</button>
             ))}
           </div>
           <form className="stylist-composer" onSubmit={(event) => { event.preventDefault(); reply(input); }}>
-            <label className="sr-only" htmlFor="stylist-question">Nhắn cho AI Stylist</label>
-            <input id="stylist-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Nhắn số đo hoặc dịp của bạn..." autoComplete="off" />
-            <button type="submit" aria-label="Gửi tin nhắn" disabled={!input.trim() || typing}><Send size={18} /></button>
+            <label className="sr-only" htmlFor="stylist-question">Message AI Stylist</label>
+            <input id="stylist-question" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Share your measurements or occasion..." autoComplete="off" />
+            <button type="submit" aria-label="Send message" disabled={!input.trim() || typing}><Send size={18} /></button>
           </form>
         </section>
       )}
-      <button type="button" className="stylist-launcher" aria-label={open ? "Đóng AI Stylist" : "Mở AI Stylist Tư Vấn Trang Phục"} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="stylist-launcher" aria-label={open ? "Close AI Stylist" : "Open AI Fashion Assistant"} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <X size={23} /> : <Bot size={24} />}
-        <span className="stylist-presence" aria-label="Đang hoạt động" />
+        <span className="stylist-presence" aria-label="Online" />
       </button>
     </aside>
   );

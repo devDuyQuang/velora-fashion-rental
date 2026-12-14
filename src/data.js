@@ -1,33 +1,33 @@
-export const categories = ['Váy dạ hội', 'Đầm dự tiệc', 'Áo dài', 'Vest/Suit', 'Váy công sở', 'Đồ đi biển', 'Accessories', 'Túi xách', 'Trang sức', 'Giày']
-export const occasions = ["Wedding & Engagement", "Birthday & Party", "Graduation & Yearbook", "Date & Café", "Travel & Vacation", "Photoshoot & Special Events", "Tet & Traditional Occasions", "Work & Formal Events", "Tiệc cưới", "Prom/Kỷ yếu", "Chụp ảnh Lookbook", "Công sở cao cấp", "Du lịch"]
+export const categories = ['Evening Gowns', 'Party Dresses', 'Ao Dai', 'Suits', 'Workwear', 'Resortwear', 'Accessories', 'Handbags', 'Jewelry', 'Shoes']
+export const occasions = ["Wedding & Engagement", "Birthday & Party", "Graduation & Yearbook", "Date & Café", "Travel & Vacation", "Photoshoot & Special Events", "Tet & Traditional Occasions", "Work & Formal Events"]
 export const styles = ["Elegant", "Princess", "Edgy", "Vintage–Bohemian", "Active & Casual", "Traditional"]
 export const occasionStyles = {
- 'Wedding & Engagement': [['Elegant','Thanh lịch, sang trọng'],['Princess','Nữ tính, tiểu thư']],
- 'Birthday & Party': [['Edgy','Cá tính, nổi bật'],['Princess','Nữ tính, lộng lẫy'],['Elegant','Thanh lịch']],
+ 'Wedding & Engagement': [['Elegant','refined and sophisticated'],['Princess','feminine and graceful']],
+ 'Birthday & Party': [['Edgy','bold and striking'],['Princess','feminine and glamorous'],['Elegant','refined']],
  'Graduation & Yearbook': [['Elegant',''],['Princess','']],
- 'Date & Café': [['Princess','Nữ tính, nhẹ nhàng'],['Vintage–Bohemian','Cổ điển, thơ mộng'],['Active & Casual','Năng động, trẻ trung']],
- 'Travel & Vacation': [['Vintage–Bohemian','Phóng khoáng, boho'],['Active & Casual','Năng động, thoải mái'],['Princess','Nữ tính']],
- 'Photoshoot & Special Events': [['Vintage–Bohemian','Cổ điển, nghệ thuật'],['Princess','Nàng thơ, tiểu thư'],['Edgy','Cá tính, thời trang']],
- 'Tet & Traditional Occasions': [['Traditional','Truyền thống'],['Elegant','Thanh lịch, trang nhã']],
- 'Work & Formal Events': [['Elegant','Thanh lịch, chỉn chu'],['Active & Casual','Tối giản, hiện đại']],
+ 'Date & Café': [['Princess','soft and feminine'],['Vintage–Bohemian','romantic and vintage-inspired'],['Active & Casual','youthful and energetic']],
+ 'Travel & Vacation': [['Vintage–Bohemian','free-spirited and bohemian'],['Active & Casual','relaxed and active'],['Princess','feminine']],
+ 'Photoshoot & Special Events': [['Vintage–Bohemian','vintage and artistic'],['Princess','romantic and dreamy'],['Edgy','bold and fashion-forward']],
+ 'Tet & Traditional Occasions': [['Traditional','traditional'],['Elegant','refined and graceful']],
+ 'Work & Formal Events': [['Elegant','polished and refined'],['Active & Casual','minimal and modern']],
 }
-export const occasionAliases = {'Tiệc cưới':'Wedding & Engagement','Prom/Kỷ yếu':'Graduation & Yearbook','Du lịch':'Travel & Vacation','Chụp ảnh Lookbook':'Photoshoot & Special Events','Công sở cao cấp':'Work & Formal Events'}
+export const occasionAliases = {'Wedding & Engagement':'Wedding & Engagement','Graduation & Yearbook':'Graduation & Yearbook','Travel & Vacation':'Travel & Vacation','Photoshoot & Special Events':'Photoshoot & Special Events','Work & Formal Events':'Work & Formal Events'}
 export const sizes = ['XS', 'S', 'M', 'L', 'XL']
 // Ảnh số được dùng bởi các khu vực có sẵn trên trang chủ.
 const legacyPhotos = ['image85.jpg', 'image50.jpg', 'image22.jpg', 'image24.jpg', 'image76.jpg', 'image5.jpg', 'image16.jpg', 'image93.jpg', 'image69.jpg', 'image28.jpg', 'image48.png', 'image54.jpg', 'image72.jpg', 'image97.jpg', 'image86.jpg']
 export const photo = index => `/images/${typeof index === 'string' ? index : legacyPhotos[index] || legacyPhotos[0]}`
 const entries = [
   {
-    "name": "Đầm vàng nhạt dự tiệc",
-    "subtitle": "Đầm vàng nhạt dự tiệc",
-    "category": "Váy dạ hội",
+    "name": "Pale Yellow Party Dress",
+    "subtitle": "Pale Yellow Party Dress",
+    "category": "Evening Gowns",
     "rent": 120000.0,
     "sale": 1200000,
     "brand": "Angeletta",
-    "color": "Vàng",
+    "color": "Yellow",
     "occasions": [
       "Wedding & Engagement",
-      "Tiệc cưới"
+      "Wedding & Engagement"
     ],
     "styles": [
       "Elegant",
@@ -42,16 +42,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm trắng dự tiệc",
-    "subtitle": "Đầm trắng dự tiệc",
-    "category": "Váy dạ hội",
+    "name": "White Party Dress",
+    "subtitle": "White Party Dress",
+    "category": "Evening Gowns",
     "rent": 110000.0,
     "sale": 1300000,
     "brand": "Marble Rose",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Wedding & Engagement",
-      "Tiệc cưới"
+      "Wedding & Engagement"
     ],
     "styles": [
       "Elegant",
@@ -65,16 +65,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm hồng dự tiệc",
-    "subtitle": "Đầm hồng dự tiệc",
-    "category": "Đầm dự tiệc",
+    "name": "Pink Party Dress",
+    "subtitle": "Pink Party Dress",
+    "category": "Party Dresses",
     "rent": 116666.66666666667,
     "sale": 1400000,
     "brand": "De Nio",
-    "color": "Hồng",
+    "color": "Pink",
     "occasions": [
       "Wedding & Engagement",
-      "Tiệc cưới"
+      "Wedding & Engagement"
     ],
     "styles": [
       "Elegant",
@@ -89,16 +89,16 @@ const entries = [
     ]
   },
   {
-    "name": "Thiết kế trắng dự tiệc",
-    "subtitle": "Thiết kế trắng dự tiệc",
-    "category": "Đầm dự tiệc",
+    "name": "White Occasion Outfit",
+    "subtitle": "White Occasion Outfit",
+    "category": "Party Dresses",
     "rent": 110000.0,
     "sale": 1350000,
     "brand": "Trio Ji",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Wedding & Engagement",
-      "Tiệc cưới"
+      "Wedding & Engagement"
     ],
     "styles": [
       "Elegant",
@@ -112,13 +112,13 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm hoa dự tiệc",
-    "subtitle": "Đầm hoa dự tiệc",
-    "category": "Đầm dự tiệc",
+    "name": "Floral Party Dress",
+    "subtitle": "Floral Party Dress",
+    "category": "Party Dresses",
     "rent": 106666.66666666667,
     "sale": 1200000,
     "brand": "runrunsweet",
-    "color": "Đen",
+    "color": "Black",
     "occasions": [
       "Birthday & Party"
     ],
@@ -135,13 +135,13 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm trắng xếp tầng",
-    "subtitle": "Đầm trắng xếp tầng",
-    "category": "Đầm dự tiệc",
+    "name": "White Tiered Dress",
+    "subtitle": "White Tiered Dress",
+    "category": "Party Dresses",
     "rent": 106666.66666666667,
     "sale": 1280000,
     "brand": "Delicate",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Birthday & Party"
     ],
@@ -158,13 +158,13 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm hồng xếp tầng",
-    "subtitle": "Đầm hồng xếp tầng",
-    "category": "Váy dạ hội",
+    "name": "Pink Tiered Gown",
+    "subtitle": "Pink Tiered Gown",
+    "category": "Evening Gowns",
     "rent": 113333.33333333333,
     "sale": 1380000,
     "brand": "Glamdoll",
-    "color": "Hồng",
+    "color": "Pink",
     "occasions": [
       "Birthday & Party"
     ],
@@ -181,16 +181,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm trắng kỷ yếu",
-    "subtitle": "Đầm trắng kỷ yếu",
-    "category": "Đầm dự tiệc",
+    "name": "White Graduation Dress",
+    "subtitle": "White Graduation Dress",
+    "category": "Party Dresses",
     "rent": 73333.33333333333,
     "sale": 880000,
     "brand": "OnOn MADE / ONONMM",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Graduation & Yearbook",
-      "Prom/Kỷ yếu"
+      "Graduation & Yearbook"
     ],
     "styles": [
       "Elegant",
@@ -204,16 +204,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm trắng dáng dài",
-    "subtitle": "Đầm trắng dáng dài",
-    "category": "Đầm dự tiệc",
+    "name": "White Long Dress",
+    "subtitle": "White Long Dress",
+    "category": "Party Dresses",
     "rent": 66666.66666666667,
     "sale": 780000,
     "brand": "OnOn MADE / ONONMM",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Graduation & Yearbook",
-      "Prom/Kỷ yếu"
+      "Graduation & Yearbook"
     ],
     "styles": [
       "Elegant",
@@ -227,16 +227,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm xanh dáng dài",
-    "subtitle": "Đầm xanh dáng dài",
-    "category": "Đầm dự tiệc",
+    "name": "Blue Long Dress",
+    "subtitle": "Blue Long Dress",
+    "category": "Party Dresses",
     "rent": 66666.66666666667,
     "sale": 780000,
     "brand": "VENUIE",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Graduation & Yearbook",
-      "Prom/Kỷ yếu"
+      "Graduation & Yearbook"
     ],
     "styles": [
       "Elegant",
@@ -250,12 +250,12 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm ngắn hẹn hò",
-    "subtitle": "Đầm ngắn hẹn hò",
-    "category": "Đầm dự tiệc",
+    "name": "Short Date Dress",
+    "subtitle": "Short Date Dress",
+    "category": "Party Dresses",
     "rent": 50000.0,
     "sale": 695000,
-    "brand": "Chưa rõ thương hiệu",
+    "brand": "Brand Unspecified",
     "color": "Be",
     "occasions": [
       "Date & Café"
@@ -273,13 +273,13 @@ const entries = [
     ]
   },
   {
-    "name": "Set áo và quần jeans",
-    "subtitle": "Set áo và quần jeans",
-    "category": "Váy công sở",
+    "name": "Top and Jeans Set",
+    "subtitle": "Top and Jeans Set",
+    "category": "Workwear",
     "rent": 46666.666666666664,
     "sale": 550000,
     "brand": "The MAVEN",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Date & Café"
     ],
@@ -296,13 +296,13 @@ const entries = [
     ]
   },
   {
-    "name": "Set áo xanh và quần jeans",
-    "subtitle": "Set áo xanh và quần jeans",
-    "category": "Váy công sở",
+    "name": "Blue Top and Jeans Set",
+    "subtitle": "Blue Top and Jeans Set",
+    "category": "Workwear",
     "rent": 516666.6666666667,
     "sale": 600000,
     "brand": "L Seoul / LSOUL",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Date & Café"
     ],
@@ -319,13 +319,13 @@ const entries = [
     ]
   },
   {
-    "name": "Set nâu phối chân váy",
-    "subtitle": "Set nâu phối chân váy",
-    "category": "Váy công sở",
+    "name": "Brown Skirt Set",
+    "subtitle": "Brown Skirt Set",
+    "category": "Workwear",
     "rent": 41666.666666666664,
     "sale": 549000,
     "brand": "DEZUS",
-    "color": "Nâu",
+    "color": "Brown",
     "occasions": [
       "Date & Café"
     ],
@@ -342,16 +342,16 @@ const entries = [
     ]
   },
   {
-    "name": "Set xanh du lịch",
-    "subtitle": "Set xanh du lịch",
-    "category": "Đồ đi biển",
+    "name": "Blue Vacation Set",
+    "subtitle": "Blue Vacation Set",
+    "category": "Resortwear",
     "rent": 50000.0,
     "sale": 580000,
     "brand": "iebikinis",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Travel & Vacation",
-      "Du lịch"
+      "Travel & Vacation"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -365,16 +365,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm hoa hồng du lịch",
-    "subtitle": "Đầm hoa hồng du lịch",
-    "category": "Đồ đi biển",
+    "name": "Pink Floral Vacation Dress",
+    "subtitle": "Pink Floral Vacation Dress",
+    "category": "Resortwear",
     "rent": 63000.0,
     "sale": 1150000,
     "brand": "IAMCOCO",
-    "color": "Hồng",
+    "color": "Pink",
     "occasions": [
       "Travel & Vacation",
-      "Du lịch"
+      "Travel & Vacation"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -389,16 +389,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm xanh chụp ảnh",
-    "subtitle": "Đầm xanh chụp ảnh",
-    "category": "Đồ đi biển",
+    "name": "Blue Photoshoot Dress",
+    "subtitle": "Blue Photoshoot Dress",
+    "category": "Resortwear",
     "rent": 113333.33333333333,
     "sale": 1440000,
     "brand": "em.MAD",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Travel & Vacation",
-      "Du lịch"
+      "Travel & Vacation"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -413,16 +413,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm trắng du lịch",
-    "subtitle": "Đầm trắng du lịch",
-    "category": "Đồ đi biển",
+    "name": "White Vacation Dress",
+    "subtitle": "White Vacation Dress",
+    "category": "Resortwear",
     "rent": 110000.0,
     "sale": 1340000,
     "brand": "JENNIE CHOO",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Travel & Vacation",
-      "Du lịch"
+      "Travel & Vacation"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -437,16 +437,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm trắng chụp ảnh",
-    "subtitle": "Đầm trắng chụp ảnh",
-    "category": "Váy dạ hội",
+    "name": "White Photoshoot Dress",
+    "subtitle": "White Photoshoot Dress",
+    "category": "Evening Gowns",
     "rent": 120000.0,
     "sale": 1450000,
     "brand": "Oceana London",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Photoshoot & Special Events",
-      "Chụp ảnh Lookbook"
+      "Photoshoot & Special Events"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -461,16 +461,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm đỏ sự kiện",
-    "subtitle": "Đầm đỏ sự kiện",
-    "category": "Váy dạ hội",
+    "name": "Red Event Gown",
+    "subtitle": "Red Event Gown",
+    "category": "Evening Gowns",
     "rent": 123333.33333333333,
     "sale": 1600000,
     "brand": "CHATS / C.DAM",
-    "color": "Đỏ",
+    "color": "Red",
     "occasions": [
       "Photoshoot & Special Events",
-      "Chụp ảnh Lookbook"
+      "Photoshoot & Special Events"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -485,16 +485,16 @@ const entries = [
     ]
   },
   {
-    "name": "Đầm hồng chụp ảnh",
-    "subtitle": "Đầm hồng chụp ảnh",
-    "category": "Váy dạ hội",
+    "name": "Pink Photoshoot Dress",
+    "subtitle": "Pink Photoshoot Dress",
+    "category": "Evening Gowns",
     "rent": 130000.0,
     "sale": 1500000,
     "brand": "JENNIE CHOO",
-    "color": "Hồng",
+    "color": "Pink",
     "occasions": [
       "Photoshoot & Special Events",
-      "Chụp ảnh Lookbook"
+      "Photoshoot & Special Events"
     ],
     "styles": [
       "Vintage–Bohemian",
@@ -509,13 +509,13 @@ const entries = [
     ]
   },
   {
-    "name": "Trang phục truyền thống đen",
-    "subtitle": "Trang phục truyền thống đen",
-    "category": "Áo dài",
+    "name": "Black Traditional Outfit",
+    "subtitle": "Black Traditional Outfit",
+    "category": "Ao Dai",
     "rent": 79666.66666666667,
     "sale": 880000,
     "brand": "ĐING ĐANG",
-    "color": "Đen",
+    "color": "Black",
     "occasions": [
       "Tet & Traditional Occasions"
     ],
@@ -530,13 +530,13 @@ const entries = [
     ]
   },
   {
-    "name": "Áo dài xanh họa tiết",
-    "subtitle": "Áo dài xanh họa tiết",
-    "category": "Áo dài",
+    "name": "Blue Patterned Ao Dai",
+    "subtitle": "Blue Patterned Ao Dai",
+    "category": "Ao Dai",
     "rent": 81333.33333333333,
     "sale": 850000,
     "brand": "ĐING ĐANG",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Tet & Traditional Occasions"
     ],
@@ -552,13 +552,13 @@ const entries = [
     ]
   },
   {
-    "name": "Áo dài họa tiết",
-    "subtitle": "Áo dài họa tiết",
-    "category": "Áo dài",
+    "name": "Patterned Ao Dai",
+    "subtitle": "Patterned Ao Dai",
+    "category": "Ao Dai",
     "rent": 63333.333333333336,
     "sale": 780000,
     "brand": "Ritara Closet",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Tet & Traditional Occasions"
     ],
@@ -574,13 +574,13 @@ const entries = [
     ]
   },
   {
-    "name": "Áo dài hồng họa tiết",
-    "subtitle": "Áo dài hồng họa tiết",
-    "category": "Áo dài",
+    "name": "Pink Patterned Ao Dai",
+    "subtitle": "Pink Patterned Ao Dai",
+    "category": "Ao Dai",
     "rent": 79333.33333333333,
     "sale": 760000,
     "brand": "LINN Design",
-    "color": "Hồng",
+    "color": "Pink",
     "occasions": [
       "Tet & Traditional Occasions"
     ],
@@ -596,16 +596,16 @@ const entries = [
     ]
   },
   {
-    "name": "Set xanh thanh lịch",
-    "subtitle": "Set xanh thanh lịch",
-    "category": "Vest/Suit",
+    "name": "Elegant Blue Set",
+    "subtitle": "Elegant Blue Set",
+    "category": "Suits",
     "rent": 109666.66666666667,
     "sale": 1400000,
     "brand": "KEIRA TONG",
-    "color": "Xanh",
+    "color": "Blue",
     "occasions": [
       "Work & Formal Events",
-      "Công sở cao cấp"
+      "Work & Formal Events"
     ],
     "styles": [
       "Elegant",
@@ -619,16 +619,16 @@ const entries = [
     ]
   },
   {
-    "name": "Áo hồng thanh lịch",
-    "subtitle": "Áo hồng thanh lịch",
-    "category": "Váy công sở",
+    "name": "Elegant Pink Blouse",
+    "subtitle": "Elegant Pink Blouse",
+    "category": "Workwear",
     "rent": 93333.33333333333,
     "sale": 890000,
     "brand": "HEBE Design",
-    "color": "Hồng",
+    "color": "Pink",
     "occasions": [
       "Work & Formal Events",
-      "Công sở cao cấp"
+      "Work & Formal Events"
     ],
     "styles": [
       "Elegant",
@@ -640,16 +640,16 @@ const entries = [
     ]
   },
   {
-    "name": "Bộ vest nữ trắng",
-    "subtitle": "Bộ vest nữ trắng",
-    "category": "Vest/Suit",
+    "name": "White Womens Suit",
+    "subtitle": "White Womens Suit",
+    "category": "Suits",
     "rent": 133333.33333333334,
     "sale": 1600000,
     "brand": "HEBE Design",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Work & Formal Events",
-      "Công sở cao cấp"
+      "Work & Formal Events"
     ],
     "styles": [
       "Elegant",
@@ -663,16 +663,16 @@ const entries = [
     ]
   },
   {
-    "name": "Set trắng thanh lịch",
-    "subtitle": "Set trắng thanh lịch",
-    "category": "Vest/Suit",
+    "name": "Elegant White Set",
+    "subtitle": "Elegant White Set",
+    "category": "Suits",
     "rent": 126666.66666666667,
     "sale": 1500000,
     "brand": "CHATS / C.DAM",
-    "color": "Trắng",
+    "color": "White",
     "occasions": [
       "Work & Formal Events",
-      "Công sở cao cấp"
+      "Work & Formal Events"
     ],
     "styles": [
       "Elegant",
@@ -688,33 +688,45 @@ const entries = [
 ]
 // Giá thuê trong tài liệu được ghi cho từng món; null là giá chưa có trong nguồn.
 const accessories = [
- ['Túi xách JAMOS','JAMOS',400000,40000,'Túi xách',['image84.png']],
- ['Bông tai HANA','HANA',175000,20000,'Trang sức',['image51.png']],
- ['Bông tai CVON','CVON',165000,15000,'Trang sức',['image12.png','image92.png']],
- ['Dây chuyền HANA','HANA',157000,15000,'Trang sức',['image91.png']],
- ['Dây chuyền HANA dáng mảnh','HANA',125000,12000,'Trang sức',['image102.png','image66.png']],
- ['Vòng tay HANA','HANA',300000,30000,'Trang sức',['image27.png','image95.png']],
- ['Vòng tay HANA đính đá','HANA',400000,35000,'Trang sức',['image56.png','image57.png']],
- ['Cài áo HANA','HANA',500000,40000,'Trang sức',['image23.png']],
- ['Nhẫn MINAS','MINAS',350000,30000,'Trang sức',['image68.png','image75.png']],
- ['Nhẫn KUINA','KUINA',165000,16000,'Trang sức',['image13.png','image106.png']],
- ['Đồng hồ GUOU','GUOU',500000,50000,'Trang sức',['image8.png','image3.png']],
- ['Túi xách VERCHINI','VERCHINI',500000,50000,'Túi xách',['image49.png']],
- ['Túi xách LYN','LYN',550000,null,'Túi xách',['image48.png','image45.png','image60.png']],
- ['Túi xách VERCHINI màu hồng','VERCHINI',350000,null,'Túi xách',['image100.png','image96.png']],
- ['Túi xách LECAS','LECAS',550000,50000,'Túi xách',['image7.png','image9.png']],
- ['Túi xách JUNO','JUNO',450000,null,'Túi xách',['image109.png','image6.png']],
+ ['JAMOS Handbag','JAMOS',400000,40000,'Handbags',['image84.png']],
+ ['HANA Earrings','HANA',175000,20000,'Jewelry',['image51.png']],
+ ['CVON Earrings','CVON',165000,15000,'Jewelry',['image12.png','image92.png']],
+ ['HANA Necklace','HANA',157000,15000,'Jewelry',['image91.png']],
+ ['HANA Delicate Necklace','HANA',125000,12000,'Jewelry',['image102.png','image66.png']],
+ ['HANA Bracelet','HANA',300000,30000,'Jewelry',['image27.png','image95.png']],
+ ['HANA Crystal Bracelet','HANA',400000,35000,'Jewelry',['image56.png','image57.png']],
+ ['HANA Brooch','HANA',500000,40000,'Jewelry',['image23.png']],
+ ['MINAS Ring','MINAS',350000,30000,'Jewelry',['image68.png','image75.png']],
+ ['KUINA Ring','KUINA',165000,16000,'Jewelry',['image13.png','image106.png']],
+ ['GUOU Watch','GUOU',500000,50000,'Jewelry',['image8.png','image3.png']],
+ ['VERCHINI Handbag','VERCHINI',500000,50000,'Handbags',['image49.png']],
+ ['LYN Handbag','LYN',550000,55000,'Handbags',['image48.png','image45.png','image60.png']],
+ ['Pink VERCHINI Handbag','VERCHINI',350000,40000,'Handbags',['image100.png','image96.png']],
+ ['LECAS Handbag','LECAS',550000,50000,'Handbags',['image7.png','image9.png']],
+ ['JUNO Handbag','JUNO',450000,45000,'Handbags',['image109.png','image6.png']],
 ].map(([name, brand, sale, rent3, category, images]) => ({
  name, subtitle:name, brand, sale, rent:rent3 === null ? null : rent3/3,
  category, group:'Accessories', color:'', occasions:[], styles:[], image:images[0], images,
 }))
+// Fabric and material details are illustrative for the prototype.
+const sampleMaterials = ["Satin", "Crepe", "Chiffon", "Crepe", "Floral chiffon", "Embroidered tulle", "Organza", "Lace", "Satin", "Satin", "Textured jacquard", "Cotton blend and denim", "Knit and denim", "Stretch jersey", "Stretch jersey", "Floral chiffon", "Tulle", "Cotton voile", "Organza", "Crepe", "Lace", "Silk-blend brocade", "Embroidered organza", "Printed brocade", "Printed silk blend", "Suiting fabric", "Chiffon", "Suiting fabric", "Crepe", "Faux leather", "Alloy and crystal", "Alloy and faux pearl", "Alloy and crystal", "Alloy", "Gold-tone alloy", "Alloy and crystal", "Alloy and enamel", "Alloy and crystal", "Metal alloy", "Stainless steel", "Faux leather", "Faux leather", "Faux leather", "Faux leather", "Faux leather"]
+const descriptionByCategory = {
+ 'Evening Gowns':'Designed for celebrations and evening events, this statement silhouette pairs beautifully with understated accessories.',
+ 'Party Dresses':'A polished choice for parties and special occasions, with an expressive silhouette suited to a dressed-up look.',
+ 'Ao Dai':'A contemporary take on traditional Vietnamese occasion dressing, ideal for celebrations and portrait sessions.',
+ 'Suits':'A tailored look for formal events, styled shoots and elevated daytime occasions.',
+ 'Workwear':'An easy-to-style look for contemporary occasions, from casual meetings to creative shoots.',
+ 'Resortwear':'A relaxed, photo-ready look for holidays, travel and sunlit occasions.',
+ 'Handbags':'A versatile finishing touch for events, dinners and styled looks.',
+ 'Jewelry':'An elegant accent to complete a curated occasion outfit.',
+}
 export const products = [...entries, ...accessories].map((product, i) => ({
- ...product, id:i+1, original:product.group === 'Accessories' || product.rent == null ? null : product.rent*2, deposit:product.rent == null ? null : product.rent*2,
- material:'Chưa cập nhật', outlet:product.group !== 'Accessories' && i%4===1, popularity:100-i,
+ ...product, id:i+1, rent:product.rent > 0 ? product.rent : Math.round(product.sale * .25 / 10000) * 10000 / 3, deposit:product.sale * .5,
+ material:sampleMaterials[i], description:`${product.name} features a ${sampleMaterials[i].toLowerCase()} look. ${descriptionByCategory[product.category] || 'A refined addition to your occasion wardrobe.'}`, outlet:product.group !== 'Accessories' && i%4===1, popularity:100-i,
  sizes:product.group === 'Accessories' ? ['Freesize'] : ['XS','S','M','L'],
 }))
 export const brands = [...new Set(products.map(product => product.brand))]
-export const money = value => new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(value)
+export const money = value => `${new Intl.NumberFormat('en-US', {maximumFractionDigits: 0}).format(value)} VND`
 export function recoverImage(event) {
  const image = event.currentTarget
  if (image.dataset.fallbackApplied) {
@@ -734,7 +746,7 @@ export function returnDate(start,days) {
  return date.toLocaleDateString('vi-VN')
 }
 export const outletPrice = product => product.outlet ? Math.round(product.sale * .3) : product.sale
-export const itemPrice = item => item.mode==='rent' ? item.product.rent*item.days+(item.backupFee ?? 0) : item.price ?? item.product.sale
+export const itemPrice = item => item.mode==='rent' ? item.product.rent*item.days : item.price ?? item.product.sale
 export function totals(items,coupon) {
  let subtotal=0, rental=0, deposit=0
  for(const item of items){

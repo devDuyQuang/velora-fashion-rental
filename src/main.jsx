@@ -11,7 +11,6 @@ import {
   X,
   Heart,
   Star,
-  Handshake,
   Instagram,
   Facebook,
   CreditCard,
@@ -39,7 +38,6 @@ import {
   today,
   returnDate,
   totals,
-  outletPrice,
   itemPrice,
   recoverImage,
 } from "./data.js";
@@ -49,17 +47,16 @@ import {
   FavoriteButton,
   Brands,
   Membership,
-  PartnerForm,
 } from "./experience.jsx";
 import { AIStylist } from "./ai-stylist.jsx";
 import { SupportCenter, supportHref } from "./support-center.jsx";
 import "./style.css";
 
-const labels = { rent: "Thuê trang phục", buy: "Mua đứt" };
+const labels = { rent: "Rent" };
 const payments = [
-  "Chuyển khoản QR",
-  "Ví MoMo",
-  "Thanh toán khi nhận hàng (COD)",
+  "QR Bank Transfer",
+  "MoMo Wallet",
+  "Cash on Delivery (COD)",
 ];
 const go = (path) => {
   location.hash = path;
@@ -68,7 +65,10 @@ const route = () => location.hash.slice(1) || "/";
 function useStored(key, initial) {
   const [value, setValue] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(key)) ?? initial;
+      const saved = JSON.parse(localStorage.getItem(key)) ?? initial;
+      return key === "velora.cart" && Array.isArray(saved)
+        ? saved.map(item => ({ ...item, product: products.find(product => product.id === item.product?.id) || item.product }))
+        : saved;
     } catch {
       return initial;
     }
@@ -91,7 +91,7 @@ function App() {
   const [coupon, setCoupon] = useStored("velora.coupon", false);
   const [favorites, setFavorites] = useStored("velora.favorites", []);
   const [plan, setPlan] = useStored("velora.plan", "");
-  const [partners, setPartners] = useStored("velora.partners", []);
+  const rentalCart = cart.filter(item => item.mode === "rent");
   const toggleFavorite = (id) =>
     setFavorites(
       favorites.includes(id)
@@ -151,7 +151,7 @@ function App() {
     );
     setModal(null);
     if (checkout) go("/cart");
-    else setNotice("Đã thêm vào giỏ hàng");
+    else setNotice("Added to your bag");
   };
   const firstRental = !orders.some((order) =>
     order.items.some((item) => item.mode === "rent"),
@@ -167,15 +167,15 @@ function App() {
         code,
         recipient,
         payment,
-        items: cart,
+        items: rentalCart,
         stage: 0,
         coupon: activeCoupon,
-        ...totals(cart, activeCoupon),
+        ...totals(rentalCart, activeCoupon),
         date: new Date().toISOString(),
       },
       ...orders,
     ]);
-    setCart([]);
+    setCart(cart.filter(item => item.mode !== "rent"));
     setCoupon(false);
     go("/success/" + code);
   };
@@ -214,7 +214,7 @@ function App() {
     page = (
       <>
         <div className="page-banner">
-          <h1>Danh sách yêu thích</h1>
+          <h1>Wishlist</h1>
         </div>
         <section className="container section">
           {favorites.length ? (
@@ -226,9 +226,9 @@ function App() {
           ) : (
             <div className="empty">
               <Heart size={28} />
-              <p>Chưa có trang phục yêu thích.</p>
+              <p>Your wishlist is empty.</p>
               <a className="button primary" href="#/collection">
-                Khám phá tủ đồ
+                Explore the Collection
               </a>
             </div>
           )}
@@ -242,7 +242,7 @@ function App() {
         selected={plan}
         select={(name) => {
           setPlan(name);
-          setNotice("Đã lưu lựa chọn hội viên");
+          setNotice("Membership selection saved");
         }}
       />
     );
@@ -251,7 +251,7 @@ function App() {
       <Product
         key={path}
         product={product}
-        initialMode={detail[2] || "rent"}
+        initialMode="rent"
         add={add}
         {...gridProps}
       />
@@ -259,8 +259,8 @@ function App() {
   else if (path === "/cart")
     page = (
       <Cart
-        cart={cart}
-        setCart={setCart}
+        cart={rentalCart}
+        setCart={next => setCart([...cart.filter(item => item.mode !== "rent"), ...next])}
         coupon={activeCoupon}
         setCoupon={setCoupon}
         firstRental={firstRental}
@@ -289,22 +289,22 @@ function App() {
     page = (
       <div className="container success">
         <Check size={48} />
-        <h1>Đặt hàng thành công</h1>
+        <h1>Order confirmed</h1>
         <p>
-          Mã đơn hàng <b>#{path.split("/")[2]}</b>
+          Order number <b>#{path.split("/")[2]}</b>
         </p>
-        <p>Đơn hàng của bạn đã được ghi nhận.</p>
+        <p>Your order has been received.</p>
         <a className="button primary" href={"#/track/" + path.split("/")[2]}>
-          Theo dõi đơn hàng
+          Track Order
         </a>
       </div>
     );
   else
     page = (
       <div className="container success">
-        <h1>Không tìm thấy trang</h1>
+        <h1>Page not found</h1>
         <a className="button primary" href="#/">
-          Về trang chủ
+          Back to Home
         </a>
       </div>
     );
@@ -321,17 +321,11 @@ function App() {
             </a>
           </div>
           <div>
-            <button
-              className="partner-link"
-              onClick={() => setModal("partner")}
-            >
-              <Handshake /> Trở thành đối tác / Ký gửi
-            </button>
             <a href="#/track">
-              <Package /> Theo dõi đơn hàng
+              <Package /> Track Order
             </a>
             <button onClick={() => setModal("account")}>
-              <UserRound /> {account?.name || "Đăng nhập / Đăng ký"}
+              <UserRound /> {account?.name || "Sign In / Sign Up"}
             </button>
           </div>
         </div>
@@ -340,7 +334,7 @@ function App() {
         <div className="container header-inner">
           <button
             className="menu icon-button"
-            aria-label="Mở menu"
+            aria-label="Open menu"
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
@@ -360,12 +354,12 @@ function App() {
                 go("/search?" + new URLSearchParams({ q: search.trim() }));
               }}
             >
-              <button aria-label="Tìm sản phẩm">
+              <button aria-label="Search products">
                 <Search size={17} />
               </button>
               <input
-                aria-label="Tìm sản phẩm"
-                placeholder="Tìm trang phục..."
+                aria-label="Search products"
+                placeholder="Search the collection..."
                 value={search}
                 onFocus={() => setSearchOpen(true)}
                 onChange={(e) => {
@@ -390,14 +384,14 @@ function App() {
                       </a>
                     ))
                   ) : (
-                    <p>Không tìm thấy trang phục.</p>
+                    <p>No matching designs found.</p>
                   )}
                 </div>
               )}
             </form>
             <a
               className="icon-button wishlist-link"
-              aria-label={"Yêu thích, " + favorites.length + " món"}
+              aria-label={"Wishlist, " + favorites.length + " items"}
               href="#/wishlist"
             >
               <Heart size={21} />
@@ -405,12 +399,12 @@ function App() {
             <a
               className="bag icon-button"
               aria-label={
-                "Giỏ hàng, " + cart.reduce((n, i) => n + i.qty, 0) + " món"
+                "Shopping bag, " + rentalCart.reduce((n, i) => n + i.qty, 0) + " items"
               }
               href="#/cart"
             >
               <ShoppingBag size={22} />
-              <span>{cart.reduce((n, i) => n + i.qty, 0)}</span>
+              <span>{rentalCart.reduce((n, i) => n + i.qty, 0)}</span>
             </a>
           </div>
         </div>
@@ -424,23 +418,9 @@ function App() {
           {notice}
         </div>
       )}
-      {modal === "partner" && (
-        <Modal title="Ký gửi tủ đồ" close={() => setModal(null)}>
-          <PartnerForm
-            submit={(data) => {
-              setPartners([
-                ...partners,
-                { ...data, date: new Date().toISOString() },
-              ]);
-              setModal(null);
-              setNotice("Đăng ký ký gửi đã được ghi nhận");
-            }}
-          />
-        </Modal>
-      )}
       {modal === "account" && (
         <Modal
-          title={account ? "Tài khoản" : "Chào mừng đến Velora"}
+          title={account ? "Account" : "Welcome to Velora"}
           close={() => setModal(null)}
         >
           <Account
@@ -470,13 +450,17 @@ function normalize(value) {
     .replaceAll("đ", "d");
 }
 
-function Grid({ items, mode, quick, favorites, toggleFavorite }) {
+function RentalPrices({ product }) {
+  return <div className="prices rental-prices"><span>Retail: {money(product.sale)}</span><b>Rent: {money(product.rent * 3)} / 3 days</b><span className="membership-price">0 VND rental with Membership</span></div>;
+}
+
+function Grid({ items, quick, favorites, toggleFavorite }) {
   return (
     <div className="product-grid">
       {items.map((p) => (
         <article className="product-card" key={p.id}>
           <div className="card-media">
-            <a className="product-image" href={`#/product/${p.id}/${mode}`}>
+            <a className="product-image" href={`#/product/${p.id}/rent`}>
               <img src={photo(p.image)} alt={p.subtitle} loading="lazy" onError={recoverImage} />
               <img
                 className="alternate"
@@ -485,9 +469,6 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
                 loading="lazy"
                 onError={recoverImage}
               />
-              <span className={"badge " + (mode === "rent" ? "hot" : "")}>
-                {mode === "rent" && p.original != null ? "-50%" : p.outlet ? "-70%" : "Mới"}
-              </span>
             </a>
             <FavoriteButton
               product={p}
@@ -498,28 +479,10 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
           <div className="card-info">
             <small>{p.brand}</small>
             <h3>
-              <a href={`#/product/${p.id}/${mode}`}>{p.name}</a>
+              <a href={`#/product/${p.id}/rent`}>{p.name}</a>
             </h3>
             <p>{p.subtitle}</p>
-            <div className="prices">
-              {mode === "buy" ? (
-                <>
-                  <b>
-                    {money(outletPrice(p))}{" "}
-                    {p.outlet && <del>{money(p.sale)}</del>}
-                  </b>
-                  <span>Thuê 3 ngày {p.rent == null ? "Liên hệ" : money(p.rent * 3)}</span>
-                </>
-              ) : (
-                <>
-                  <b>
-                    {p.rent == null ? "Liên hệ" : money(p.rent * 3)} <small>/ 3 ngày</small>{" "}
-                    {p.original != null && <del>{money(p.original * 3)}</del>}
-                  </b>
-                  <span>Giá bán gốc {money(p.sale)}</span>
-                </>
-              )}
-            </div>
+            <RentalPrices product={p} />
             <div className="size-list">
               {p.sizes.map((s) => (
                 <span key={s}>{s}</span>
@@ -528,15 +491,15 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
             <div className="card-actions">
               <a
                 className="button secondary"
-                href={`#/product/${p.id}/${mode}`}
+                href={`#/product/${p.id}/rent`}
               >
-                Xem chi tiết
+                View Details
               </a>
               <button
                 className="button primary"
-                onClick={() => quick(p, mode)}
-                aria-label={"Thêm nhanh vào giỏ " + p.name}
-                title="Thêm nhanh vào giỏ"
+                onClick={() => quick(p, "rent")}
+                aria-label={"Quick add to bag " + p.name}
+                title="Quick add to bag"
               >
                 <ShoppingBag size={17} />
                 <Plus size={13} />
@@ -550,18 +513,18 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
 }
 
 const filterOptions = [
-  ["category", "Danh mục", categories],
-  ["occasion", "Dịp mặc", occasions],
-  ["style", "Phong cách", styles],
-  ["size", "Kích cỡ", sizes],
-  ["color", "Màu sắc", ["Đen", "Trắng", "Be", "Champagne", "Hồng"]],
-  ["brand", "Thương hiệu", brands],
+  ["category", "Category", categories],
+  ["occasion", "Shop by Occasion", occasions],
+  ["style", "Shop by Style", styles],
+  ["size", "Size", sizes],
+  ["color", "Color", ["Black", "White", "Be", "Champagne", "Pink"]],
+  ["brand", "Brand", brands],
 ];
 const priceRanges = [
-  ["0-350000", "Dưới 350.000 ₫"],
+  ["0-350000", "Under 350,000 ₫"],
   ["350000-450000", "350.000 – 449.999 ₫"],
   ["450000-550000", "450.000 – 549.999 ₫"],
-  ["550000-Infinity", "Từ 550.000 ₫"],
+  ["550000-Infinity", "550,000 ₫ and above"],
 ];
 
 function CustomDropdown({
@@ -569,7 +532,7 @@ function CustomDropdown({
   value,
   options,
   onChange,
-  placeholder = "Tất cả",
+  placeholder = "All",
   allowClear = true,
 }) {
   const [open, setOpen] = useState(false);
@@ -633,7 +596,6 @@ function CustomDropdown({
 
 function Catalog({ path, query, products, ...gridProps }) {
   const params = new URLSearchParams(query);
-  const [mode, setMode] = useState(path === "/buy" ? "buy" : "rent");
   const [filters, setFilters] = useState(() => Object.fromEntries(params));
   const [sort, setSort] = useState("popular");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -656,9 +618,6 @@ function Catalog({ path, query, products, ...gridProps }) {
         (!filters.size || p.sizes.includes(filters.size)) &&
         (!filters.color || p.color === filters.color) &&
         (!filters.brand || p.brand === filters.brand) &&
-        (mode !== "buy" ||
-          !filters.sale ||
-          p.outlet === (filters.sale === "outlet")) &&
         (!filters.range || (p.rent != null && p.rent * 3 >= min && p.rent * 3 < max)),
     )
     .sort((a, b) =>
@@ -677,15 +636,15 @@ function Catalog({ path, query, products, ...gridProps }) {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [filterOpen]);
   const title = {
-    "/rent": "Thuê trang phục",
-    "/buy": "Mua sắm",
-    "/collection": "Bộ sưu tập",
-    "/search": "Kết quả tìm kiếm",
+    "/rent": "Rent",
+    "/buy": "Rent",
+    "/collection": "Collection",
+    "/search": "Search Results",
   }[path];
   return (
     <>
       <div className="page-banner">
-        <p className="eyebrow">TỦ ĐỒ VELORA</p>
+        <p className="eyebrow">THE VELORA CLOSET</p>
         <h1>{title}</h1>
       </div>
       <section className="container section catalog-layout">
@@ -696,45 +655,34 @@ function Catalog({ path, query, products, ...gridProps }) {
           aria-expanded={filterOpen}
           onClick={() => setFilterOpen(true)}
         >
-          <SlidersHorizontal size={17} /> Bộ lọc
+          <SlidersHorizontal size={17} /> Filters
         </button>
         {filterOpen && (
           <button
             type="button"
             className="filter-drawer-backdrop"
-            aria-label="Đóng bộ lọc"
+            aria-label="Close filters"
             onClick={() => setFilterOpen(false)}
           />
         )}
         <aside
           id="catalog-filters"
           className={"catalog-filters " + (filterOpen ? "is-open" : "")}
-          aria-label="Bộ lọc sản phẩm"
+          aria-label="Product filters"
         >
           <div className="filter-heading">
             <h2>
-              <SlidersHorizontal size={18} /> Bộ lọc
+              <SlidersHorizontal size={18} /> Filters
             </h2>
             <button
               type="button"
               className="filter-close icon-button"
-              aria-label="Đóng bộ lọc"
+              aria-label="Close filters"
               onClick={() => setFilterOpen(false)}
             >
               <X size={19} />
             </button>
           </div>
-          <CustomDropdown
-            label="Loại dịch vụ"
-            value={mode}
-            options={[
-              { value: "rent", label: "Thuê" },
-              { value: "buy", label: "Mua" },
-            ]}
-            onChange={setMode}
-            placeholder="Chọn dịch vụ"
-            allowClear={false}
-          />
           {filterOptions.map(([key, label, options]) => (
             <React.Fragment key={key}>
             <CustomDropdown
@@ -746,55 +694,44 @@ function Catalog({ path, query, products, ...gridProps }) {
               }))}
               onChange={(value) => change(key, value)}
             />
-            {key === "style" && suggestedStyles && <p className="muted">Phong cách gợi ý: {suggestedStyles.map(([style, description]) => description ? `${style} (${description})` : style).join(" · ")}</p>}
+            {key === "style" && suggestedStyles && <p className="muted">Suggested styles: {suggestedStyles.map(([style, description]) => description ? `${style} (${description})` : style).join(" · ")}</p>}
             </React.Fragment>
           ))}
           <CustomDropdown
-            label="Giá thuê 3 ngày"
+            label="3-day rental price"
             value={filters.range || ""}
             options={priceRanges.map(([value, label]) => ({ value, label }))}
             onChange={(value) => change("range", value)}
           />
-          {mode === "buy" && (
-            <CustomDropdown
-              label="Tình trạng"
-              value={filters.sale || ""}
-              options={[
-                { value: "new", label: "Hàng thiết kế mới" },
-                { value: "outlet", label: "Đồ thanh lý" },
-              ]}
-              onChange={(value) => change("sale", value)}
-            />
-          )}
           <div className="filter-actions">
             <button type="button" className="button secondary" onClick={() => setFilters({})}>
-              Xóa bộ lọc
+              Clear filters
             </button>
             <button type="button" className="button primary filter-apply" onClick={() => setFilterOpen(false)}>
-              Xem {filtered.length} thiết kế
+              View {filtered.length} designs
             </button>
           </div>
         </aside>
         <div>
           <div className="catalog-toolbar">
-            <p aria-live="polite">{filtered.length} thiết kế</p>
+            <p aria-live="polite">{filtered.length} designs</p>
             <CustomDropdown
-              label="Sắp xếp"
+              label="Sort by"
               value={sort}
               options={[
-                { value: "popular", label: "Phổ biến nhất" },
-                { value: "price", label: "Giá thuê thấp đến cao" },
-                { value: "new", label: "Mới nhất" },
+                { value: "popular", label: "Most Popular" },
+                { value: "price", label: "Rental Price: Low to High" },
+                { value: "new", label: "Newest" },
               ]}
               onChange={setSort}
-              placeholder="Sắp xếp"
+              placeholder="Sort by"
               allowClear={false}
             />
           </div>
           {filtered.length ? (
-            <Grid items={filtered} mode={mode} {...gridProps} />
+            <Grid items={filtered} {...gridProps} />
           ) : (
-            <p className="empty">Không có thiết kế phù hợp.</p>
+            <p className="empty">No designs match your filters.</p>
           )}
         </div>
       </section>
@@ -802,16 +739,16 @@ function Catalog({ path, query, products, ...gridProps }) {
   );
 }
 
-const views = ["Toàn thân", "Cận chất liệu", "Chi tiết đường may", "Toàn cảnh"];
+const views = ["Full length", "Fabric detail", "Design detail", "Full view"];
 function Product({ product, initialMode, add, favorites, toggleFavorite }) {
   const [active, setActive] = useState(0);
   const [guide, setGuide] = useState(false);
   return (
     <section className="container section">
       <div className="breadcrumb">
-        <a href="#/">Trang chủ</a>
+        <a href="#/">Home</a>
         <ChevronRight size={14} />
-        <a href="#/collection">Bộ sưu tập</a>
+        <a href="#/collection">Collection</a>
         <ChevronRight size={14} />
         {product.name}
       </div>
@@ -850,11 +787,13 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
           <h1>{product.name}</h1>
           <p className="subtitle">{product.subtitle}</p>
           <p className="rating">
-            <Star size={18} fill="currentColor" /> 4,9/5 · Đánh giá mẫu
+            <Star size={18} fill="currentColor" /> 4,9/5 · Sample reviews
           </p>
-          <p>Chất liệu {product.material.toLowerCase()}.</p>
+          <RentalPrices product={product} />
+          <p>{product.description}</p>
+          <p>Material (illustrative): {product.material}.</p>
           <p className="muted">
-            Số đo tham khảo size M · Ngực 88, eo 70, hông 94 cm
+            Size M reference · Bust 88, waist 70, hips 94 cm
           </p>
           <Options
             product={product}
@@ -866,14 +805,14 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
       </div>
       {guide && (
         <Modal
-          title="Bảng quy đổi Size & Số đo 3 vòng"
+          title="Size Guide & Measurements"
           close={() => setGuide(false)}
         >
-          <p>Số đo cơ thể tham khảo (cm)</p>
+          <p>Reference body measurements (cm)</p>
           <table>
             <thead>
               <tr>
-                {["Size", "Ngực", "Eo", "Hông"].map((x) => (
+                {["Size", "Bust", "Waist", "Hips"].map((x) => (
                   <th key={x}>{x}</th>
                 ))}
               </tr>
@@ -896,29 +835,20 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
 }
 
 function Options({ product, initialMode, add, openGuide }) {
-  const [mode, setMode] = useState(initialMode);
+  const mode = "rent";
   const [size, setSize] = useState("");
   const [days, setDays] = useState(3);
   const [date, setDate] = useState("");
-  const [note, setNote] = useState("");
-  const [backupSize, setBackupSize] = useState(false);
-  const [backupSizeValue, setBackupSizeValue] = useState("");
   const [error, setError] = useState("");
-  const renting = mode === "rent";
-  const price = renting ? (product.rent == null ? null : product.rent * days) : outletPrice(product);
-  const backupFee = renting && backupSize ? 30000 : 0;
-  const deposit = renting ? product.deposit : 0;
+  const price = product.rent == null ? null : product.rent * days;
+  const deposit = product.deposit;
   return (
     <form
       className="options"
       onSubmit={(e) => {
         e.preventDefault();
-        if (price == null) {
-          setError("Vui lòng liên hệ để biết giá thuê.");
-          return;
-        }
         if (!size) {
-          setError("Vui lòng chọn size.");
+          setError("Please select a size.");
           return;
         }
         add(
@@ -926,41 +856,22 @@ function Options({ product, initialMode, add, openGuide }) {
             product,
             mode,
             size,
-            days: renting ? days : null,
-            date: renting ? date : null,
-            note: renting ? note.trim() : "",
-            price: renting ? null : price,
-            backupSize: renting && backupSize ? backupSizeValue : null,
-            backupFee,
+            days,
+            date,
           },
           e.nativeEvent.submitter?.value === "checkout",
         );
       }}
     >
       <fieldset>
-        <legend>Hình thức</legend>
-        <div className="choices">
-          {Object.entries(labels).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={mode === key}
-              onClick={() => setMode(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Chọn size</legend>
+        <legend>Select size</legend>
         {openGuide && (
           <button
             type="button"
             className="text-link size-guide"
             onClick={openGuide}
           >
-            Bảng quy đổi Size & Số đo 3 vòng
+            Size Guide & Measurements
           </button>
         )}
         <div className="choices">
@@ -971,10 +882,6 @@ function Options({ product, initialMode, add, openGuide }) {
               aria-pressed={size === s}
               onClick={() => {
                 setSize(s);
-                if (backupSizeValue === s)
-                  setBackupSizeValue(
-                    product.sizes.find((available) => available !== s) || "",
-                  );
                 setError("");
               }}
             >
@@ -983,11 +890,11 @@ function Options({ product, initialMode, add, openGuide }) {
           ))}
         </div>
       </fieldset>
-      {renting && (
+      {(
         <>
           <div className="fields">
             <label>
-              Ngày nhận đồ
+              Delivery date
               <input
                 required
                 type="date"
@@ -997,14 +904,14 @@ function Options({ product, initialMode, add, openGuide }) {
               />
             </label>
             <label>
-              Gói thuê
+              Rental period
               <select
                 value={days}
                 onChange={(e) => setDays(Number(e.target.value))}
               >
                 {[3, 5, 7].map((n) => (
                   <option key={n} value={n}>
-                    {n} ngày
+                    {n} days
                   </option>
                 ))}
               </select>
@@ -1012,76 +919,28 @@ function Options({ product, initialMode, add, openGuide }) {
           </div>
           {date && (
             <p>
-              Ngày trả dự kiến <b>{returnDate(date, days)}</b>
+              Estimated return date <b>{returnDate(date, days)}</b>
             </p>
-          )}
-          <label>
-            Ghi chú chỉnh sửa số đo miễn phí
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              rows="2"
-              placeholder="Ví dụ Bóp eo 2 cm, lên lai váy 3 cm"
-            />
-          </label>
-          <label className="backup-size-option">
-            <input
-              type="checkbox"
-              checked={backupSize}
-              disabled={!size}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setBackupSize(enabled);
-                if (enabled && !backupSizeValue)
-                  setBackupSizeValue(
-                    product.sizes.find((available) => available !== size) || "",
-                  );
-              }}
-            />
-            <span>Giao kèm 1 size dự phòng (+30.000đ)</span>
-          </label>
-          {backupSize && (
-            <label>
-              Size dự phòng
-              <select
-                value={backupSizeValue}
-                onChange={(e) => setBackupSizeValue(e.target.value)}
-              >
-                {product.sizes
-                  .filter((available) => available !== size)
-                  .map((available) => (
-                    <option value={available} key={available}>
-                      Size {available}
-                    </option>
-                  ))}
-              </select>
-            </label>
           )}
         </>
       )}
       <div className="calculation">
         <div>
-          <span>{renting ? "Tiền thuê · " + days + " ngày" : "Giá bán"}</span>
-          <b>{price == null ? "Liên hệ" : money(price)}</b>
+          <span>Rental fee · {days} days</span>
+          <b>{money(price)}</b>
         </div>
-        {renting && backupSize && (
-          <div>
-            <span>Giao kèm size {backupSizeValue}</span>
-            <b>{money(backupFee)}</b>
-          </div>
-        )}
-        {renting && (
+        {(
           <>
             <div>
-              <span>Tiền cọc thế chân</span>
-              <b>{deposit == null ? "Liên hệ" : money(deposit)}</b>
+              <span>Security deposit · 50% of retail</span>
+              <b>{money(deposit)}</b>
             </div>
-            <small>Hoàn lại 100% khi trả đồ đúng hạn và nguyên trạng.</small>
+            <small>100% refundable when returned on time and in original condition.</small>
           </>
         )}
         <div className="calculation-total">
-          <span>Tổng thanh toán</span>
-          <b>{price == null ? "Liên hệ" : money(price + backupFee + deposit)}</b>
+          <span>Total</span>
+          <b>{money(price + deposit)}</b>
         </div>
       </div>
       {error && (
@@ -1091,10 +950,10 @@ function Options({ product, initialMode, add, openGuide }) {
       )}
       <div className="actions">
         <button className="button secondary" value="cart">
-          Thêm vào giỏ hàng
+          Add to Bag
         </button>
         <button className="button primary" value="checkout">
-          {renting ? "Đặt thuê ngay" : "Mua ngay"}
+          Rent Now
         </button>
       </div>
     </form>
@@ -1136,21 +995,21 @@ function Cart({
   return (
     <>
       <div className="page-banner">
-        <h1>Giỏ hàng & thanh toán</h1>
+        <h1>Bag & Checkout</h1>
       </div>
       <section className="container section">
         {cart.length === 0 ? (
           <div className="empty">
             <ShoppingBag size={32} />
-            <p>Giỏ hàng đang trống.</p>
+            <p>Your bag is empty.</p>
             <a className="button primary" href="#/collection">
-              Khám phá tủ đồ
+              Explore the Collection
             </a>
           </div>
         ) : (
           <div className="checkout-grid">
             <div>
-              <h2>Trang phục đã chọn</h2>
+              <h2>Selected items</h2>
               {groups.map(([mode, label, items]) => (
                 <section className="cart-group" key={mode}>
                   <h3>
@@ -1175,18 +1034,13 @@ function Cart({
                           <>
                             <p>
                               {formatDate(i.date)} –{" "}
-                              {returnDate(i.date, i.days)} · {i.days} ngày
+                              {returnDate(i.date, i.days)} · {i.days} days
                             </p>
                             <p>
-                              Tiền thuê {money(itemPrice(i) * i.qty)}{" "}
-                              · Tiền cọc {money(i.product.deposit * i.qty)}
+                              Rental fee {money(itemPrice(i) * i.qty)}{" "}
+                              · Deposit {money(i.product.deposit * i.qty)}
                             </p>
-                            {i.backupSize && (
-                              <p>
-                                Giao kèm size dự phòng · Size {i.backupSize}
-                              </p>
-                            )}
-                            {i.note && <p>Chỉnh số đo · {i.note}</p>}
+                            {i.note && <p>Alteration notes · {i.note}</p>}
                           </>
                         ) : (
                           <p>{money(itemPrice(i) * i.qty)}</p>
@@ -1194,7 +1048,7 @@ function Cart({
                         <div className="quantity">
                           <button
                             type="button"
-                            aria-label="Giảm số lượng"
+                            aria-label="Decrease quantity"
                             disabled={i.qty <= 1}
                             onClick={() => quantity(i.key, -1)}
                           >
@@ -1203,7 +1057,7 @@ function Cart({
                           <span>{i.qty}</span>
                           <button
                             type="button"
-                            aria-label="Tăng số lượng"
+                            aria-label="Increase quantity"
                             onClick={() => quantity(i.key, 1)}
                           >
                             <Plus size={15} />
@@ -1212,7 +1066,7 @@ function Cart({
                       </div>
                       <button
                         type="button"
-                        aria-label={"Xóa " + i.product.name}
+                        aria-label={"Remove " + i.product.name}
                         className="icon-button"
                         onClick={() =>
                           setCart(cart.filter((item) => item.key !== i.key))
@@ -1237,41 +1091,41 @@ function Cart({
                   if (entered === "KOL50") {
                     setMessage(
                       !firstRental
-                        ? "KOL50 dành cho đơn thuê đầu tiên."
+                        ? "KOL50 is available for your first rental order."
                         : hasRental
-                          ? "Đã giảm 50% phí thuê."
-                          : "KOL50 áp dụng khi giỏ hàng có món thuê.",
+                          ? "50% rental discount applied."
+                          : "KOL50 applies to rental items.",
                     );
                   } else {
                     setMessage(
                       valid
-                        ? "Đã giảm 50% tiền thuê và mua."
+                        ? "50% discount applied to rental and purchase items."
                         : entered
-                          ? "Mã giảm giá không hợp lệ."
-                          : "Đã bỏ mã ưu đãi.",
+                          ? "Invalid promo code."
+                          : "Promo code removed.",
                     );
                   }
                 }}
               >
                 <label>
-                  Mã ưu đãi
+                  Promo code
                   <input
                     value={code}
                     placeholder="KOL50"
                     onChange={(e) => setCode(e.target.value)}
                   />
                 </label>
-                <button className="button secondary">Áp dụng</button>
+                <button className="button secondary">Apply</button>
               </form>
               {message && <p role="status">{message}</p>}
               {rentalPieces > 0 && (
-                <aside className="green-impact" aria-label="Chỉ số thời trang xanh">
+                <aside className="green-impact" aria-label="Sustainable fashion impact">
                   <Leaf size={24} />
                   <div>
-                    <p className="eyebrow">THỜI TRANG XANH</p>
-                    <h3>Bạn đang kéo dài vòng đời của {rentalPieces} thiết kế.</h3>
+                    <p className="eyebrow">SUSTAINABLE FASHION</p>
+                    <h3>You are extending the life of {rentalPieces} designs.</h3>
                     <p>
-                      Ước tính tiết kiệm <b>{new Intl.NumberFormat("vi-VN").format(waterSaved)} lít nước</b> và <b>{carbonSaved} kg CO₂e</b> khi thuê thay vì mua mới.
+                      Estimated savings: <b>{new Intl.NumberFormat("vi-VN").format(waterSaved)} liters of water</b> and <b>{carbonSaved} kg CO₂e</b> by renting instead of buying new.
                     </p>
                   </div>
                 </aside>
@@ -1289,9 +1143,9 @@ function Cart({
                 );
               }}
             >
-              <h2>Thông tin người nhận</h2>
+              <h2>Delivery Details</h2>
               <label>
-                Họ tên
+                Full name
                 <input
                   name="name"
                   autoComplete="name"
@@ -1300,7 +1154,7 @@ function Cart({
                 />
               </label>
               <label>
-                Số điện thoại
+                Phone number
                 <input
                   name="phone"
                   autoComplete="tel"
@@ -1310,19 +1164,19 @@ function Cart({
                 />
               </label>
               <label>
-                Địa chỉ giao hàng
+                Delivery address
                 <input name="address" autoComplete="street-address" required />
               </label>
               <label>
-                Ghi chú số đo
+                Measurement notes
                 <textarea
                   name="note"
                   rows="3"
-                  placeholder="Ví dụ Ngực 88, eo 70, hông 94 cm"
+                  placeholder="e.g. bust 88, waist 70, hips 94 cm"
                 />
               </label>
               <fieldset>
-                <legend>Phương thức thanh toán</legend>
+                <legend>Payment Method</legend>
                 {payments.map((p) => (
                   <label className="radio" key={p}>
                     <input
@@ -1336,10 +1190,10 @@ function Cart({
               </fieldset>
               <div className="calculation">
                 {[
-                  ["Tạm tính", summary.subtotal],
-                  ["Tiền cọc có thể hoàn lại", summary.deposit],
-                  ["Giảm giá", -summary.discount],
-                  ["Tổng thanh toán", summary.total],
+                  ["Subtotal", summary.subtotal],
+                  ["Refundable deposit", summary.deposit],
+                  ["Discount", -summary.discount],
+                  ["Total", summary.total],
                 ].map(([label, n]) => (
                   <div key={label}>
                     <span>{label}</span>
@@ -1348,7 +1202,7 @@ function Cart({
                 ))}
               </div>
               <button className="button primary w-full">
-                Xác nhận đặt đơn
+                Place Order
               </button>
             </form>
           </div>
@@ -1365,7 +1219,7 @@ function Tracking({ orders, initial }) {
   return (
     <>
       <div className="page-banner">
-        <h1>Theo dõi đơn hàng</h1>
+        <h1>Track Order</h1>
       </div>
       <section className="container section">
         <form
@@ -1376,31 +1230,31 @@ function Tracking({ orders, initial }) {
           }}
         >
           <label>
-            Mã đơn hàng
+            Order number
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="#RTZ..."
             />
           </label>
-          <button className="button primary">Tra cứu</button>
+          <button className="button primary">Find Order</button>
         </form>
         {!found.length && (
           <p className="empty">
             {query
-              ? "Không tìm thấy mã đơn hàng."
-              : "Bạn chưa có đơn hàng nào."}
+              ? "Order not found."
+              : "You have no orders yet."}
           </p>
         )}
         {found.map((o) => {
           const rental = o.items.some((i) => i.mode === "rent");
           const steps = [
-            "Đã xác nhận",
-            rental ? "Giặt hấp TrueSteam" : "Đang chuẩn bị",
-            "Đang giao hàng",
+            "Confirmed",
+            rental ? "TrueSteam cleaning" : "Preparing",
+            "Out for delivery",
             ...(rental
-              ? ["Đang trong kỳ thuê", "Đã trả đồ & Hoàn cọc"]
-              : ["Hoàn tất"]),
+              ? ["Rental in progress", "Returned & deposit refunded"]
+              : ["Completed"]),
           ];
           const stage = Math.min(o.stage ?? 0, steps.length - 1);
           return (
@@ -1430,72 +1284,13 @@ function Tracking({ orders, initial }) {
                 {o.items
                   .map(
                     (i) =>
-                      `${i.product.name} (${i.mode === "rent" ? "thuê" : "mua"}, ${i.size}) × ${i.qty}`,
+                      `${i.product.name} (${i.mode === "rent" ? "rent" : "buy"}, ${i.size}) × ${i.qty}`,
                   )
                   .join(" · ")}
               </p>
             </article>
           );
         })}
-      </section>
-    </>
-  );
-}
-
-function Policy({ focus }) {
-  React.useEffect(() => {
-    if (focus)
-      document.getElementById(focus)?.scrollIntoView?.({ block: "start" });
-  }, [focus]);
-  return (
-    <>
-      <div className="page-banner">
-        <h1>Chính sách thuê</h1>
-      </div>
-      <section className="container section policy">
-        <h2 id="process">Quy trình thuê 4 bước</h2>
-        <ol>
-          <li>Chọn trang phục và kích cỡ phù hợp.</li>
-          <li>Chọn ngày nhận, gói thuê và xác nhận đơn.</li>
-          <li>Nhận trang phục đã giặt hấp và kiểm tra tình trạng khi nhận.</li>
-          <li>Trả đồ đúng hẹn để được kiểm tra và hoàn cọc.</li>
-        </ol>
-        <h2 id="steam">Giặt hấp TrueSteam</h2>
-        <p>
-          Trang phục được kiểm tra, giặt hấp và giữ phom trước khi bàn giao theo
-          quy trình TrueSteam trước khi giao đến khách hàng.
-        </p>
-        <h2>Tiền cọc thế chân</h2>
-        <p>
-          Tiền cọc hiển thị riêng khi đặt thuê. Velora hoàn 100% tiền cọc khi
-          trang phục được trả đúng hạn, đủ phụ kiện và nguyên trạng.
-        </p>
-        <h2>Đổi size</h2>
-        <p>
-          Nếu đồ không vừa, liên hệ hotline ngay khi nhận. Velora hỗ trợ đổi
-          sang size còn sẵn và xác nhận lịch giao lại trước khi đổi.
-        </p>
-        <h2>Đền bù hư hỏng</h2>
-        <p>
-          Velora kiểm tra tình trạng khi nhận lại và thông báo chi phí sửa chữa
-          theo mức hư hỏng. Nếu thất lạc hoặc hư hỏng không thể sửa, mức đền bù
-          dựa trên giá bán đã công bố.
-        </p>
-        <h2 id="faq">Câu hỏi thường gặp</h2>
-        <details>
-          <summary>Tôi có thể thuê trong ngày không?</summary>
-          <p>
-            Chọn ngày hôm nay khi đặt thuê và liên hệ hotline để kiểm tra lịch
-            giao.
-          </p>
-        </details>
-        <details>
-          <summary>KOL50 giảm những khoản nào?</summary>
-          <p>
-            Mã giảm 50% phí thuê trong đơn thuê đầu tiên. Tiền cọc và sản phẩm
-            mua được tính riêng.
-          </p>
-        </details>
       </section>
     </>
   );
@@ -1517,7 +1312,7 @@ function Modal({ title, close, children }) {
       <div className="modal-content">
         <div className="modal-head">
           <h2>{title}</h2>
-          <button className="icon-button" aria-label="Đóng" onClick={close}>
+          <button className="icon-button" aria-label="Close" onClick={close}>
             <X size={22} />
           </button>
         </div>
@@ -1536,7 +1331,7 @@ function Account({ account, save }) {
           {account.name} · {account.email}
         </p>
         <button className="button secondary" onClick={() => save(null)}>
-          Đăng xuất
+          Sign Out
         </button>
       </>
     );
@@ -1547,13 +1342,13 @@ function Account({ account, save }) {
           className={!register ? "selected" : ""}
           onClick={() => setRegister(false)}
         >
-          Đăng nhập
+          Sign In
         </button>
         <button
           className={register ? "selected" : ""}
           onClick={() => setRegister(true)}
         >
-          Đăng ký
+          Sign Up
         </button>
       </div>
       <form
@@ -1570,7 +1365,7 @@ function Account({ account, save }) {
       >
         {register && (
           <label>
-            Họ tên
+            Full name
             <input required name="name" autoComplete="name" />
           </label>
         )}
@@ -1578,9 +1373,9 @@ function Account({ account, save }) {
           Email
           <input type="email" required name="email" autoComplete="email" />
         </label>
-        <p className="muted">Đăng nhập để lưu thông tin và đặt hàng nhanh hơn.</p>
+        <p className="muted">Sign in to save your details and check out faster.</p>
         <button className="button primary">
-          {register ? "Đăng ký" : "Đăng nhập"}
+          {register ? "Sign Up" : "Sign In"}
         </button>
       </form>
     </>
@@ -1590,35 +1385,35 @@ function Account({ account, save }) {
 function Footer() {
   const footerColumns = [
     {
-      title: "Chăm sóc khách hàng",
+      title: "Customer Care",
       links: [
-        ["Cách thức thuê trang phục", "how-to-rent"],
-        ["Câu hỏi thường gặp", "faq"],
-        ["Chính sách đổi trả", "returns"],
+        ["How to Rent", "how-to-rent"],
+        ["Frequently Asked Questions", "faq"],
+        ["Returns & Exchanges", "returns"],
       ],
     },
     {
-      title: "Chính sách dịch vụ",
+      title: "Service Policies",
       links: [
-        ["Chính sách thanh lý", "circular"],
-        ["Điều khoản sử dụng", "terms"],
-        ["Hình thức thanh toán", "payments"],
+        ["Circular Fashion", "circular"],
+        ["Terms of Use", "terms"],
+        ["Payment Methods", "payments"],
       ],
     },
     {
-      title: "Về Velora",
+      title: "About Velora",
       links: [
-        ["Giới thiệu Velora", "about"],
-        ["Cộng đồng KOL", "kol-community"],
-        ["Quy trình giặt hấp TrueSteam", "truesteam"],
+        ["About Us", "about"],
+        ["KOL Community", "kol-community"],
+        ["TrueSteam Sanitization", "truesteam"],
       ],
     },
     {
-      title: "Thông tin",
+      title: "Information",
       links: [
-        ["Chính sách bảo mật", "privacy"],
-        ["Tuyển dụng", "careers"],
-        ["Liên hệ", "contact"],
+        ["Privacy Policy", "privacy"],
+        ["Careers", "careers"],
+        ["Contact Us", "contact"],
       ],
     },
   ];
@@ -1637,7 +1432,7 @@ function Footer() {
       <div className="container footer-bottom">
         <div>
           <a className="logo" href="#/">VELORA<span>C L O S E T</span></a>
-          <p>28 Nguyễn Thiệp, Phường Sài Gòn, TP. Hồ Chí Minh</p>
+          <p>Dinh Bo Linh Street, Ward 26, Binh Thanh District, Ho Chi Minh City</p>
         </div>
         <div>
           <div className="social">
@@ -1649,7 +1444,7 @@ function Footer() {
         </div>
       </div>
       <div className="container copyright">
-        © 2026 VELORA CLOSET. Bảo lưu mọi quyền.
+        © 2026 VELORA CLOSET. All rights reserved.
       </div>
     </footer>
   );
