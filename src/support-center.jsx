@@ -45,50 +45,33 @@ function ArticleHeader({ eyebrow, title, description }) {
 }
 
 function RentalGuide() {
-  return (
-    <>
-      <ArticleHeader
-        eyebrow="THUÊ CÙNG VELORA"
-        title="Cách thức thuê trang phục"
-        description="Chủ động chọn thiết kế, thời gian nhận và gói thuê phù hợp với lịch trình của bạn."
-      />
-      <ol className="support-steps">
-        <li><b>Chọn thiết kế</b><span>Lọc theo dịp, kích cỡ và phong cách, sau đó xem số đo tham khảo.</span></li>
-        <li><b>Chọn lịch thuê</b><span>Chọn ngày nhận, gói 3, 5 hoặc 7 ngày và ghi chú chỉnh sửa số đo nếu cần.</span></li>
-        <li><b>Nhận trang phục</b><span>Trang phục đã được kiểm tra, giặt hấp và bàn giao theo địa chỉ bạn đăng ký.</span></li>
-        <li><b>Trả đồ & hoàn cọc</b><span>Trả đúng hẹn, đủ phụ kiện và nguyên trạng để nhận lại 100% tiền cọc.</span></li>
-      </ol>
-    </>
-  );
+ return <><ArticleHeader eyebrow="THUÊ CÙNG VELORA" title="Cách thức thuê trang phục" description="Chủ động chọn thiết kế, thử đồ với AI và đặt lịch thuê linh hoạt theo sự kiện của bạn." /><ol className="support-steps">
+ <li><b>Chọn thiết kế &amp; thử AI</b><span>Lọc trang phục theo dịp, phong cách, kích cỡ (S/M/L), xem lịch trống theo thời gian thực và ướm thử phom dáng qua AI Virtual Try-On.</span></li>
+ <li><b>Đặt lịch thuê (Đợt 1)</b><span>Chọn ngày nhận, gói thuê 1 ngày, 3 ngày (hoặc gói Hội viên tháng) và thanh toán trước 50% phí thuê để khóa lịch trang phục.</span></li>
+ <li><b>Nhận trang phục (Đợt 2)</b><span>Trước khi giao hàng, hoàn tất 50% phí thuê còn lại + tiền cọc 50% giá bán lẻ. Trang phục được khử khuẩn TrueSteam, gắn tem niêm phong vệ sinh và giao tận nơi.</span></li>
+ <li><b>Trả đồ &amp; hoàn cọc</b><span>Hoàn trả đúng hẹn, đủ phụ kiện và nguyên trạng để nhận lại 100% tiền cọc trong vòng 3 ngày làm việc sau kiểm định QC.</span></li></ol></>;
 }
 
 function FAQ() {
-  const questions = [
-    ["Tôi có thể thuê trong ngày không?", "Bạn có thể chọn ngày hôm nay khi đặt thuê. Hãy gọi hotline để Velora xác nhận lịch giao phù hợp."],
-    ["Đồ không vừa thì có thể đổi size không?", "Liên hệ ngay sau khi nhận đồ. Velora hỗ trợ đổi sang size còn sẵn và xác nhận lịch giao lại trước khi đổi."],
-    ["Tiền cọc được hoàn khi nào?", "Sau khi Velora nhận lại, kiểm tra trang phục và phụ kiện, tiền cọc sẽ được hoàn theo thông tin thanh toán của đơn."],
-    ["KOL50 giảm những khoản nào?", "KOL50 giảm 50% phí thuê ở đơn thuê đầu tiên. Tiền cọc thế chân và sản phẩm mua được tính riêng."],
-  ];
-  return (
-    <>
-      <ArticleHeader eyebrow="HỎI ĐÁP" title="Câu hỏi thường gặp" description="Các thông tin cần biết trước khi bạn đặt thuê hoặc mua thiết kế tại Velora." />
-      <div className="support-accordion">
-        {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
-      </div>
-    </>
-  );
+ const questions = [
+ ["VELORA có những gói thuê nào?", "Linh hoạt thuê nhanh 1 ngày, gói tiêu chuẩn 3 ngày, thuê dài ngày, gói Hội viên tháng (Basic/Pro) và gói thuê nhóm B2B."],
+ ["Đồ không vừa thì có thể đổi size không?", "Có. Bạn được hỗ trợ đổi size/mẫu miễn phí 1 lần trong vòng 2 tiếng kể từ lúc nhận hàng nếu trang phục còn nguyên tem niêm phong vệ sinh."],
+ ["Tiền cọc được hoàn khi nào?", "Khoản cọc 50% giá bán lẻ được hoàn lại 100% trong vòng 3 ngày làm việc kể từ khi kho nhận lại đồ và kiểm định QC đạt chuẩn."],
+ ["Tôi có cần tự giặt đồ trước khi trả không?", "Không. VELORA trực tiếp xử lý giặt hấp khử khuẩn TrueSteam 6 bước sau mỗi lượt thuê."],
+ ];
+ return <><ArticleHeader eyebrow="HỎI ĐÁP" title="Câu hỏi thường gặp" description="Các thông tin cần biết trước khi bạn đặt thuê trang phục tại VELORA CLOSET." /><div className="support-accordion">{questions.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></>;
 }
 
 function Returns() {
-  return <><ArticleHeader eyebrow="ĐỔI SIZE & HOÀN CỌC" title="Chính sách đổi trả" description="Velora hỗ trợ trải nghiệm vừa vặn và minh bạch trong suốt thời gian thuê." /><div className="support-copy"><h2>Đổi size</h2><p>Vui lòng liên hệ trong ngày nhận đồ nếu trang phục chưa vừa. Velora kiểm tra tồn kho, giữ size mới và xác nhận phương án giao lại.</p><h2>Trả đồ</h2><p>Trả đúng ngày trên đơn, đủ phụ kiện đi kèm và giữ nguyên trạng. Phí phát sinh chỉ được thông báo sau khi kiểm tra tình trạng thực tế.</p><h2>Hoàn cọc</h2><p>100% tiền cọc được hoàn khi đồ được trả đúng hạn, nguyên trạng và đầy đủ phụ kiện.</p></div></>;
+ return <><ArticleHeader eyebrow="ĐỔI SIZE & HOÀN CỌC" title="Chính sách đổi trả" /><div className="support-copy"><h2>Đổi size / mẫu</h2><p>Liên hệ CSKH trong vòng 2 tiếng kể từ lúc nhận hàng nếu chưa vừa hoặc lỗi kỹ thuật; sản phẩm cần còn nguyên tem niêm phong vệ sinh, chưa sử dụng, không bám mỹ phẩm/mùi lạ.</p><h2>Trả đồ</h2><p>Trả đúng ngày, đủ phụ kiện, giữ nguyên trạng; chi phí phát sinh đối chiếu minh bạch.</p><h2>Hoàn cọc</h2><p>Hoàn 100% về phương thức thanh toán ban đầu trong 3 ngày làm việc sau kiểm định QC.</p></div></>;
 }
 
 function CircularPolicy() {
-  return <><ArticleHeader eyebrow="THỜI TRANG TUẦN HOÀN" title="Chính sách thanh lý" description="Mô hình thanh lý giúp các thiết kế chất lượng được kéo dài vòng đời và tiếp cận khách hàng mới." /><div className="impact-callout"><Recycle size={28}/><div><h2>Tối ưu vòng đời sản phẩm</h2><p>Sau chu kỳ cho thuê, mỗi thiết kế được kiểm tra chất lượng, làm sạch và đưa vào danh mục Outlet khi phù hợp. Khách hàng có thêm lựa chọn giá tốt, còn trang phục tiếp tục được sử dụng có trách nhiệm.</p></div></div><div className="support-copy"><h2>Quy trình thanh lý</h2><p>Velora rà soát tình trạng, chụp lại ảnh thực tế, công khai giá thanh lý và phân loại rõ các dấu hiệu sử dụng. Sản phẩm không đạt tiêu chuẩn tiếp tục sử dụng sẽ được chuyển sang kênh tái chế phù hợp.</p><h2>Với đối tác ký gửi</h2><p>Thiết kế được thống nhất phương án thanh lý trước khi niêm yết, đồng thời đi kèm báo cáo doanh thu minh bạch theo từng sản phẩm.</p></div></>;
+ return <><ArticleHeader eyebrow="THỜI TRANG TUẦN HOÀN" title="Chính sách thanh lý" /><div className="support-copy"><h2>Tối ưu vòng đời sản phẩm (Velora Outlet)</h2><p>Khai thác số lượt thuê giới hạn, kiểm định, khử khuẩn lần cuối và mở bán ưu đãi tại Velora Outlet.</p><h2>Quy trình thanh lý minh bạch</h2><p>Chụp ảnh thực tế, công khai giá ưu đãi, phân loại độ mới; hàng không đạt chuẩn chuyển sang tái chế vải.</p><h2>Thanh lý khi quá hạn hoàn trả</h2><p>Sau 3 ngày quá hạn không hoàn trả/không phản hồi CSKH, đơn tự động chuyển sang thanh lý hợp đồng, khấu trừ toàn bộ tiền cọc và khóa tài khoản vi phạm.</p></div></>;
 }
 
 function Terms() {
-  return <><ArticleHeader eyebrow="QUY ĐỊNH DỊCH VỤ" title="Điều khoản sử dụng" description="Các nguyên tắc chung khi truy cập và sử dụng dịch vụ Velora Closet." /><div className="support-copy"><h2>Thông tin đơn hàng</h2><p>Khách hàng cung cấp thông tin liên hệ chính xác để Velora xác nhận đơn, lịch giao nhận và hỗ trợ đổi size.</p><h2>Trách nhiệm bảo quản</h2><p>Trong kỳ thuê, khách hàng bảo quản trang phục và phụ kiện đi kèm. Mọi hư hỏng, thất lạc được trao đổi minh bạch theo tình trạng thực tế.</p><h2>Quyền điều chỉnh dịch vụ</h2><p>Velora có thể cập nhật giá, lịch nhận trả và điều khoản để phù hợp với vận hành. Các thay đổi sẽ được hiển thị tại thời điểm đặt đơn.</p></div></>;
+ return <><ArticleHeader eyebrow="QUY ĐỊNH DỊCH VỤ" title="Điều khoản sử dụng" /><div className="support-copy"><h2>Thông tin đơn hàng &amp; định danh</h2><p>Cung cấp thông tin chính xác và xác thực định danh (eKYC) đối với khách mới hoặc dòng Premium.</p><h2>Trách nhiệm bảo quản</h2><p>Không tự ý giặt máy, dùng chất tẩy mạnh hoặc cắt sửa; hao mòn nhẹ hỗ trợ miễn phí, hư hỏng nặng/thất lạc khấu trừ vào tiền cọc.</p><h2>Quyền điều chỉnh dịch vụ</h2><p>Cập nhật bảng giá, lịch nhận trả, điều khoản công khai tại thời điểm đặt đơn.</p></div></>;
 }
 
 function Payments() {
@@ -96,24 +79,24 @@ function Payments() {
 }
 
 function About() {
-  return <><ArticleHeader eyebrow="VELORA CLOSET" title="Giới thiệu Velora" description="Nền tảng thuê, mua và ký gửi trang phục thiết kế cho những khoảnh khắc đáng nhớ." /><div className="support-copy"><h2>Khoảnh khắc đẹp, vòng đời dài hơn</h2><p>Velora kết nối khách hàng cần trang phục cho dịp đặc biệt với tủ đồ thiết kế được tuyển chọn, chăm sóc và luân phiên có trách nhiệm.</p><h2>Giá trị cho khách hàng & đối tác</h2><p>Khách hàng tiếp cận nhiều phong cách với chi phí hợp lý. Đối tác có thêm một kênh doanh thu từ các thiết kế được chăm sóc bài bản.</p></div></>;
+ return <><ArticleHeader eyebrow="VELORA CLOSET" title="Giới thiệu Velora" description="Nền tảng cho thuê thời trang trực tuyến tích hợp AI Virtual Try-On." /><div className="support-copy"><h2>Khoảnh khắc đẹp, vòng đời dài hơn</h2><p>Kết nối nhu cầu dự tiệc, kỷ yếu, hẹn hò, chụp concept với tủ đồ tuyển chọn, đặt lịch thời gian thực và khử khuẩn TrueSteam.</p><h2>Giá trị cộng đồng</h2><p>Tiết kiệm 74%–81% so với mua mới, thúc đẩy thời trang tuần hoàn bền vững.</p></div></>;
 }
 
 function KOLCommunity() {
-  return <><ArticleHeader eyebrow="CỘNG ĐỒNG SÁNG TẠO" title="Cộng đồng KOL" description="Nơi các KOL, stylist và local brand cùng tạo nên những câu chuyện thời trang mới." /><div className="support-copy"><h2>Chia sẻ gu thẩm mỹ</h2><p>KOL có thể chọn set đồ theo concept, chia sẻ link gợi ý cho cộng đồng và giới thiệu mã ưu đãi dành cho người theo dõi.</p><h2>Hợp tác cùng Velora</h2><p>Gửi portfolio hoặc thông tin thương hiệu qua biểu mẫu Đối tác. Velora phản hồi phương án hợp tác phù hợp với từng chiến dịch.</p></div></>;
+ return <><ArticleHeader eyebrow="CỘNG ĐỒNG SÁNG TẠO" title="Cộng đồng KOL" description="Chương trình VELORA Creator &amp; Campus Ambassador tại TP.HCM." /><div className="support-copy"><p>Tài trợ trang phục miễn phí cho buổi chụp hình/quay TikTok, trải nghiệm sớm BST cùng AI Virtual Try-On và nhận mã ưu đãi riêng.</p><p>Liên hệ hợp tác qua email <a href="mailto:hello@veloracloset.vn">hello@veloracloset.vn</a>.</p></div></>;
 }
 
 function TrueSteam() {
-  const steps = [[Droplets,"Kiểm tra & phân loại","Ghi nhận tình trạng, chất liệu và hướng dẫn chăm sóc của từng thiết kế."],[Wind,"Giặt hấp TrueSteam","Làm sạch theo chất liệu, khử khuẩn và giữ sự tươi mới cho trang phục."],[Sparkles,"Hoàn thiện phom dáng","Hấp định hình, xử lý chi tiết và kiểm tra phụ kiện đi kèm."],[BadgeCheck,"Đóng gói bàn giao","Kiểm tra lần cuối trước khi trang phục được giao đến khách hàng."]];
-  return <><ArticleHeader eyebrow="CHĂM SÓC TỦ ĐỒ" title="Quy trình giặt hấp TrueSteam" description="Bốn bước chuẩn bị trước khi mỗi thiết kế được bàn giao cho khách hàng tiếp theo." /><div className="steam-steps">{steps.map(([Icon,title,text])=><article key={title}><div><Icon size={23}/></div><h2>{title}</h2><p>{text}</p></article>)}</div></>;
+ const steps = [[Droplets,"Kiểm tra & phân loại"],[Sparkles,"Xử lý điểm bẩn bằng dung dịch sinh học"],[Wind,"Giặt hấp chuyên dụng"],[ShieldCheck,"Khử khuẩn TrueSteam & tia UV"],[Wind,"Là hơi & bảo quản kho kiểm soát độ ẩm"],[BadgeCheck,"Kiểm định QC & gắn tem niêm phong vệ sinh"]];
+ return <><ArticleHeader eyebrow="CHĂM SÓC TỦ ĐỒ" title="Quy trình giặt hấp TrueSteam" description="6 bước" /><div className="steam-steps">{steps.map(([Icon,title],index)=><article key={title}><div><Icon size={23}/></div><h2>{index+1}. {title}</h2></article>)}</div></>;
 }
 
 function Privacy() {
-  return <><ArticleHeader eyebrow="DỮ LIỆU CÁ NHÂN" title="Chính sách bảo mật" description="Velora tôn trọng và bảo vệ thông tin bạn cung cấp trong quá trình sử dụng dịch vụ." /><div className="support-copy"><h2>Thông tin được thu thập</h2><p>Thông tin liên hệ, địa chỉ nhận đồ, ghi chú số đo và lịch sử đơn hàng được dùng để vận hành và hỗ trợ đơn của bạn.</p><h2>Cách sử dụng</h2><p>Thông tin được dùng cho xác nhận đơn, giao nhận, đổi size và chăm sóc khách hàng. Velora chỉ sử dụng thông tin trong phạm vi cần thiết để phục vụ đơn hàng.</p><h2>Quyền của bạn</h2><p>Bạn có thể yêu cầu cập nhật thông tin trong đơn và nhận hỗ trợ từ đội ngũ chăm sóc khách hàng khi cần.</p></div></>;
+ return <><ArticleHeader eyebrow="DỮ LIỆU CÁ NHÂN" title="Chính sách bảo mật" /><div className="support-copy"><p>Thu thập thông tin liên hệ, giao nhận, số đo gợi ý size AI, ảnh thử đồ ảo và eKYC.</p><p>Cam kết không lưu thông tin thẻ thanh toán, bảo mật tuyệt đối ảnh AI Virtual Try-On, không chia sẻ cho bên thứ ba ngoài vận chuyển.</p><p>Liên hệ chỉnh sửa/xóa dữ liệu qua <a href="mailto:hello@veloracloset.vn">hello@veloracloset.vn</a>.</p></div></>;
 }
 
 function Careers() {
-  return <><ArticleHeader eyebrow="GIA NHẬP VELORA" title="Tuyển dụng" description="Velora tìm kiếm những người yêu thời trang, dịch vụ và mô hình tuần hoàn." /><div className="support-cards"><article><BriefcaseBusiness size={23}/><h2>Vận hành tủ đồ</h2><p>Chăm sóc chất lượng thiết kế và lịch giao nhận.</p></article><article><Sparkles size={23}/><h2>Stylist & nội dung</h2><p>Tạo cảm hứng phối đồ cho cộng đồng Velora.</p></article><article><UsersRound size={23}/><h2>Đối tác & cộng đồng</h2><p>Phát triển mạng lưới KOL và local brand.</p></article></div><p className="support-note">Gửi thông tin qua mục Liên hệ để nhận hướng dẫn ứng tuyển.</p></>;
+ return <><ArticleHeader eyebrow="GIA NHẬP VELORA" title="Tuyển dụng" /><div className="support-copy"><p>Tuyển dụng vị trí Vận hành tủ đồ &amp; QC (Quản lý xuất – nhập kho, kiểm định chất lượng trang phục), ứng tuyển qua <a href="mailto:hello@veloracloset.vn">hello@veloracloset.vn</a>.</p></div></>;
 }
 
 function Contact() {

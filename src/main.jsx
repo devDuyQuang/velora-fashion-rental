@@ -29,6 +29,9 @@ import {
   products,
   categories,
   occasions,
+  styles,
+  occasionStyles,
+  occasionAliases,
   brands,
   sizes,
   photo,
@@ -179,7 +182,7 @@ function App() {
   const findProducts = (term) =>
     products.filter((p) => {
       const haystack = normalize(
-        [p.name, p.subtitle, p.brand, p.category, p.color, ...p.occasions].join(
+        [p.name, p.subtitle, p.brand, p.category, p.color, ...p.occasions, ...p.styles].join(
           " ",
         ),
       );
@@ -477,13 +480,13 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
               <img src={photo(p.image)} alt={p.subtitle} loading="lazy" onError={recoverImage} />
               <img
                 className="alternate"
-                src={photo(p.image, true)}
+                src={photo(p.images[1] || p.image)}
                 alt=""
                 loading="lazy"
                 onError={recoverImage}
               />
               <span className={"badge " + (mode === "rent" ? "hot" : "")}>
-                {mode === "rent" ? "-50%" : p.outlet ? "-70%" : "Mới"}
+                {mode === "rent" && p.original != null ? "-50%" : p.outlet ? "-70%" : "Mới"}
               </span>
             </a>
             <FavoriteButton
@@ -505,13 +508,13 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
                     {money(outletPrice(p))}{" "}
                     {p.outlet && <del>{money(p.sale)}</del>}
                   </b>
-                  <span>Thuê 3 ngày {money(p.rent * 3)}</span>
+                  <span>Thuê 3 ngày {p.rent == null ? "Liên hệ" : money(p.rent * 3)}</span>
                 </>
               ) : (
                 <>
                   <b>
-                    {money(p.rent * 3)} <small>/ 3 ngày</small>{" "}
-                    <del>{money(p.original * 3)}</del>
+                    {p.rent == null ? "Liên hệ" : money(p.rent * 3)} <small>/ 3 ngày</small>{" "}
+                    {p.original != null && <del>{money(p.original * 3)}</del>}
                   </b>
                   <span>Giá bán gốc {money(p.sale)}</span>
                 </>
@@ -549,6 +552,7 @@ function Grid({ items, mode, quick, favorites, toggleFavorite }) {
 const filterOptions = [
   ["category", "Danh mục", categories],
   ["occasion", "Dịp mặc", occasions],
+  ["style", "Phong cách", styles],
   ["size", "Kích cỡ", sizes],
   ["color", "Màu sắc", ["Đen", "Trắng", "Be", "Champagne", "Hồng"]],
   ["brand", "Thương hiệu", brands],
@@ -633,27 +637,33 @@ function Catalog({ path, query, products, ...gridProps }) {
   const [filters, setFilters] = useState(() => Object.fromEntries(params));
   const [sort, setSort] = useState("popular");
   const [filterOpen, setFilterOpen] = useState(false);
+  const suggestedStyles = occasionStyles[occasionAliases[filters.occasion] || filters.occasion];
   const [min, max] = filters.range
     ? filters.range.split("-").map(Number)
     : [0, Infinity];
-  const change = (key, value) => setFilters({ ...filters, [key]: value });
+  const change = (key, value) => setFilters((current) => {
+    const next = { ...current, [key]: value };
+    const suggestions = occasionStyles[occasionAliases[value] || value];
+    if (key === "occasion" && next.style && suggestions && !suggestions.some(([style]) => style === next.style)) next.style = "";
+    return next;
+  });
   const filtered = products
     .filter(
       (p) =>
-        (!filters.category || p.category === filters.category) &&
+        (!filters.category || p.category === filters.category || p.group === filters.category) &&
         (!filters.occasion || p.occasions.includes(filters.occasion)) &&
+        (!filters.style || p.styles.includes(filters.style)) &&
         (!filters.size || p.sizes.includes(filters.size)) &&
         (!filters.color || p.color === filters.color) &&
         (!filters.brand || p.brand === filters.brand) &&
         (mode !== "buy" ||
           !filters.sale ||
           p.outlet === (filters.sale === "outlet")) &&
-        p.rent * 3 >= min &&
-        p.rent * 3 < max,
+        (!filters.range || (p.rent != null && p.rent * 3 >= min && p.rent * 3 < max)),
     )
     .sort((a, b) =>
       sort === "price"
-        ? a.rent - b.rent
+        ? (a.rent ?? Infinity) - (b.rent ?? Infinity)
         : sort === "new"
           ? b.id - a.id
           : b.popularity - a.popularity,
@@ -726,16 +736,18 @@ function Catalog({ path, query, products, ...gridProps }) {
             allowClear={false}
           />
           {filterOptions.map(([key, label, options]) => (
+            <React.Fragment key={key}>
             <CustomDropdown
-              key={key}
               label={label}
               value={filters[key] || ""}
-              options={options.map((option) => ({
+              options={(key === "style" && suggestedStyles ? suggestedStyles : options.map(option => [option, ""])).map(([option, description]) => ({
                 value: option,
-                label: option,
+                label: description ? `${option} (${description})` : option,
               }))}
               onChange={(value) => change(key, value)}
             />
+            {key === "style" && suggestedStyles && <p className="muted">Phong cách gợi ý: {suggestedStyles.map(([style, description]) => description ? `${style} (${description})` : style).join(" · ")}</p>}
+            </React.Fragment>
           ))}
           <CustomDropdown
             label="Giá thuê 3 ngày"
@@ -808,7 +820,7 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
           <div className={"detail-frame view-" + active}>
             <img
               className="detail-img"
-              src={photo(product.image, active === 1)}
+              src={photo(product.images[active] || product.image)}
               alt={product.subtitle + " · " + views[active]}
               onError={recoverImage}
             />
@@ -826,7 +838,7 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
                 onClick={() => setActive(i)}
               >
                 <span className={"thumb-image view-" + i}>
-                  <img src={photo(product.image, i === 1)} alt="" onError={recoverImage} />
+                  <img src={photo(product.images[i] || product.image)} alt="" onError={recoverImage} />
                 </span>
                 {label}
               </button>
@@ -893,7 +905,7 @@ function Options({ product, initialMode, add, openGuide }) {
   const [backupSizeValue, setBackupSizeValue] = useState("");
   const [error, setError] = useState("");
   const renting = mode === "rent";
-  const price = renting ? product.rent * days : outletPrice(product);
+  const price = renting ? (product.rent == null ? null : product.rent * days) : outletPrice(product);
   const backupFee = renting && backupSize ? 30000 : 0;
   const deposit = renting ? product.deposit : 0;
   return (
@@ -901,6 +913,10 @@ function Options({ product, initialMode, add, openGuide }) {
       className="options"
       onSubmit={(e) => {
         e.preventDefault();
+        if (price == null) {
+          setError("Vui lòng liên hệ để biết giá thuê.");
+          return;
+        }
         if (!size) {
           setError("Vui lòng chọn size.");
           return;
@@ -1046,7 +1062,7 @@ function Options({ product, initialMode, add, openGuide }) {
       <div className="calculation">
         <div>
           <span>{renting ? "Tiền thuê · " + days + " ngày" : "Giá bán"}</span>
-          <b>{money(price)}</b>
+          <b>{price == null ? "Liên hệ" : money(price)}</b>
         </div>
         {renting && backupSize && (
           <div>
@@ -1058,14 +1074,14 @@ function Options({ product, initialMode, add, openGuide }) {
           <>
             <div>
               <span>Tiền cọc thế chân</span>
-              <b>{money(deposit)}</b>
+              <b>{deposit == null ? "Liên hệ" : money(deposit)}</b>
             </div>
             <small>Hoàn lại 100% khi trả đồ đúng hạn và nguyên trạng.</small>
           </>
         )}
         <div className="calculation-total">
           <span>Tổng thanh toán</span>
-          <b>{money(price + backupFee + deposit)}</b>
+          <b>{price == null ? "Liên hệ" : money(price + backupFee + deposit)}</b>
         </div>
       </div>
       {error && (

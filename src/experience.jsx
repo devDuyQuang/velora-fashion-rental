@@ -7,7 +7,7 @@ const clothing = [
  ['Váy dạ hội & Sự kiện','Váy dạ hội'],['Đầm dự tiệc','Đầm dự tiệc'],
  ['Áo dài truyền thống & Cách tân','Áo dài'],['Vest & Suit nữ','Vest/Suit'],['Đồ đi biển & Du lịch','Đồ đi biển'],
 ]
-const occasions = ['Tiệc cưới','Prom/Kỷ yếu','Chụp ảnh Lookbook','Công sở cao cấp']
+const occasions = ['Wedding & Engagement','Birthday & Party','Graduation & Yearbook','Date & Café','Travel & Vacation','Photoshoot & Special Events','Tet & Traditional Occasions','Work & Formal Events']
 const menus = [
  ['Thuê trang phục','/rent',[
   ['Theo trang phục',clothing.map(([name,category])=>[name,catalogLink('/rent',{category})])],
@@ -98,13 +98,18 @@ export function Brands() {
  return <><div className="page-banner"><p className="eyebrow">NHÀ THIẾT KẾ & LOCAL BRAND</p><h1>Thương hiệu</h1></div><section className="container section"><div className="brand-grid">{brands.map(brand=><a className="brand-tile" key={brand} href={catalogLink('/collection',{brand})}><h2>{brand}</h2><span>{products.filter(p=>p.brand===brand).length} thiết kế mẫu</span></a>)}</div></section></>
 }
 
-const plans = [
- ['Cơ Bản',999000,'3 bộ mỗi tháng','Cho các dịp đặc biệt trong tháng.'],
- ['Nâng Cao',1499000,'6 bộ mỗi tháng','Cho lịch công sở và sự kiện thường xuyên.'],
- ['VIP',1999000,'Thuê không giới hạn','Luân phiên trang phục trong tháng.'],
+const planGroups = [
+ ['Monthly Membership', [
+  ['Basic Member','399,000 VND/mo',['2 outfits (Basic/Standard, 3 days/turn) + 1 accessory','10% off extra rentals','Free TrueSteam cleaning & 50% off deposit (25% retail).']],
+  ['Pro Member','699,000 VND/mo',['3 outfits (All lines incl. Premium, 3 days/turn) + 3 accessories','15% off extra rentals & 1-on-1 stylist advice','Free TrueSteam, 50% off deposit (24h refund) & 7-day early booking.']],
+ ]],
+ ['B2B Packages (Studios, MUAs & Clubs)', [
+  ['Tier 1: Studio Concept','1,200,000 VND',['5 outfits + 5 accessories (~240K/set — Save 17%)','2–3 days (Mon–Thu priority) + AI group color palette','Free TrueSteam, 1 backup size & 25% reduced deposit.']],
+  ['Tier 2: Event & Student Club','1,800,000 VND',['8 outfits + 8 accessories (~225K/set — Save 22%)','3 days + pre-event fitting & sponsor logo placement','Free TrueSteam, dust bags & 0 VND cash deposit (with Uni letter).']],
+ ]],
 ]
 export function Membership({selected,select}) {
- return <><div className="page-banner"><p className="eyebrow">VELORA MEMBERSHIP</p><h1>Gói hội viên</h1><p>Thuê trang phục thiết kế theo tháng.</p></div><section className="container section"><div className="plan-grid">{plans.map(([name,price,limit,desc])=><article className={name==='VIP'?'plan vip':'plan'} key={name}><h2>{name}</h2><p className="plan-price">{money(price)} <span>/ tháng</span></p><p><Star size={16}/>{limit}</p><p>{desc}</p><button className={'button '+(name==='VIP'?'champagne':'primary')} aria-pressed={selected===name} onClick={()=>select(name)}>{selected===name?'Đã chọn gói '+name:'Chọn gói '+name}</button></article>)}</div><p className="muted plan-note">Chọn gói phù hợp để tận hưởng đặc quyền thuê đồ linh hoạt mỗi tháng.</p></section></>
+ return <><div className="page-banner"><p className="eyebrow">VELORA MEMBERSHIP</p><h1>Gói hội viên</h1><p>Thuê trang phục thiết kế theo tháng.</p></div><section className="container section">{planGroups.map(([group,plans])=><section key={group}><h2>{group}</h2><div className="plan-grid">{plans.map(([name,price,benefits])=><article className={name==='Pro Member'?'plan vip':'plan'} key={name}><h2>{name}</h2><p className="plan-price">{price}</p>{benefits.map(benefit=><p key={benefit}>{benefit}</p>)}<button className={'button '+(name==='Pro Member'?'champagne':'primary')} aria-pressed={selected===name} onClick={()=>select(name)}>{selected===name?'Đã chọn gói '+name:'Chọn gói '+name}</button></article>)}</div></section>)}</section></>
 }
 
 export function PartnerForm({submit}) {

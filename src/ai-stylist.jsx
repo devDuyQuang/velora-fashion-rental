@@ -67,7 +67,7 @@ function chooseReply(question) {
     normalized.includes("giam gia")
   ) {
     return {
-      text: "Mã KOL50 giảm 50% phí thuê trong đơn thuê đầu tiên. Với lịch sự kiện thường xuyên, gói VIP 1.999.000 ₫/tháng cho phép luân phiên trang phục không giới hạn trong tháng.",
+      text: "Mã KOL50 giảm 50% phí thuê trong đơn thuê đầu tiên. Gói Basic Member có giá 399.000 ₫/tháng và Pro Member có giá 699.000 ₫/tháng; bạn có thể xem đầy đủ quyền lợi tại trang Gói hội viên.",
     };
   }
 
