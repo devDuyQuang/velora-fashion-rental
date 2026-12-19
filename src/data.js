@@ -255,7 +255,7 @@ const entries = [
     "category": "Party Dresses",
     "rent": 50000.0,
     "sale": 695000,
-    "brand": "Brand Unspecified",
+    "brand": "Velora Selected",
     "color": "Be",
     "occasions": [
       "Date & Café"

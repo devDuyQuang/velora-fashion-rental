@@ -31,10 +31,10 @@ export function Navigation({path,mobile}) {
  },[])
  return <nav className={mobile?'open':''} aria-label="Main navigation">
   <a className={path==='/'?'active':''} href="#/">Home</a>
-  {menus.map(([name,url,groups])=><div key={url} className="nav-entry">
+  {menus.map(([name,url,groups])=><div key={url} className={'nav-entry'+(url==='/brands'?' brands-entry':'')} onMouseLeave={()=>{if(url==='/brands'&&!mobile)setOpen('')}}>
    <a className={path.split('?')[0]===url?'active':''} href={'#'+url} onClick={()=>setOpen('')}>{name}</a>
    {groups&&<><button className="menu-toggle" type="button" aria-label={'Browse '+name} aria-expanded={open===url} onClick={()=>setOpen(open===url?'':url)}><ChevronDown size={15}/></button>
-    {open===url&&<div className="mega-menu">{groups.map(([title,links])=><div key={title}><h3>{title}</h3>{links.map(([label,href])=><a href={href} onClick={()=>setOpen('')} key={href}>{label}</a>)}</div>)}</div>}</>}
+    {open===url&&<div className={'mega-menu'+(url==='/brands'?' brands-menu':'')}>{groups.map(([title,links])=><div key={title}><h3>{title}</h3><div className={url==='/brands'?'brands-menu-grid':undefined}>{links.map(([label,href])=><a href={href} onClick={()=>setOpen('')} key={href}>{label}</a>)}</div></div>)}</div>}</>}
   </div>)}
  </nav>
 }
