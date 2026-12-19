@@ -381,7 +381,7 @@ function App() {
                         <img src={photo(p.image)} alt="" onError={recoverImage} />
                         <span>
                           {p.name}
-                          <small>{p.subtitle}</small>
+                          {p.subtitle && p.subtitle !== p.name && <small>{p.subtitle}</small>}
                         </span>
                       </a>
                     ))
@@ -436,7 +436,7 @@ function App() {
       )}
       {modal?.product && (
         <Modal title={modal.product.name} close={() => setModal(null)}>
-          <p className="muted">{modal.product.subtitle}</p>
+          {modal.product.subtitle && modal.product.subtitle !== modal.product.name && <p className="muted">{modal.product.subtitle}</p>}
           <Options product={modal.product} initialMode={modal.mode} add={add} />
         </Modal>
       )}
@@ -786,7 +786,6 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
         <div className="detail-info">
           <p className="eyebrow">{product.brand}</p>
           <h1>{product.name}</h1>
-          <p className="subtitle">{product.subtitle}</p>
           <p className="rating">
             <Star size={18} fill="currentColor" /> 4,9/5 · Sample reviews
           </p>
