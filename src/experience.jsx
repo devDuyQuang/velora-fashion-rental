@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react'
+import React,{useEffect,useRef,useState} from 'react'
 import {CalendarDays,ChevronDown,ChevronLeft,ChevronRight,Heart,Percent,Shirt,Sparkles,Star} from 'lucide-react'
 import {brands,money,photo,products,recoverImage} from './data.js'
 
@@ -22,19 +22,21 @@ const menus = [
 ]
 export function Navigation({path,mobile}) {
  const [open,setOpen]=useState('')
+ const navRef=useRef(null)
+ const canHover=()=>!mobile&&window.matchMedia('(hover: hover) and (pointer: fine)').matches
  useEffect(()=>setOpen(''),[path,mobile])
  useEffect(()=>{
-  const close=e=>{if(e.key==='Escape'||(e.type==='pointerdown'&&!e.target.closest('nav')))setOpen('')}
+  const close=e=>{if(e.key==='Escape'||(e.type==='pointerdown'&&!navRef.current?.contains(e.target)))setOpen('')}
   document.addEventListener('keydown',close)
   document.addEventListener('pointerdown',close)
   return ()=>{document.removeEventListener('keydown',close);document.removeEventListener('pointerdown',close)}
  },[])
- return <nav className={mobile?'open':''} aria-label="Main navigation">
+ return <nav ref={navRef} className={mobile?'open':''} aria-label="Main navigation">
   <a className={path==='/'?'active':''} href="#/">Home</a>
-  {menus.map(([name,url,groups])=><div key={url} className={'nav-entry'+(url==='/brands'?' brands-entry':'')} onMouseLeave={()=>{if(url==='/brands'&&!mobile)setOpen('')}}>
+  {menus.map(([name,url,groups])=><div key={url} className={'nav-entry'+(url==='/brands'?' brands-entry':'')} onMouseEnter={()=>{if(groups&&canHover())setOpen(url)}} onMouseLeave={()=>{if(groups&&canHover())setOpen('')}}>
    <a className={path.split('?')[0]===url?'active':''} href={'#'+url} onClick={()=>setOpen('')}>{name}</a>
    {groups&&<><button className="menu-toggle" type="button" aria-label={'Browse '+name} aria-expanded={open===url} onClick={()=>setOpen(open===url?'':url)}><ChevronDown size={15}/></button>
-    {open===url&&<div className={'mega-menu'+(url==='/brands'?' brands-menu':'')}>{groups.map(([title,links])=><div key={title}><h3>{title}</h3><div className={url==='/brands'?'brands-menu-grid':undefined}>{links.map(([label,href])=><a href={href} onClick={()=>setOpen('')} key={href}>{label}</a>)}</div></div>)}</div>}</>}
+    <div className={'mega-menu'+(url==='/brands'?' brands-menu':'')+(open===url?' is-open':'')} aria-hidden={open!==url} inert={open!==url}>{groups.map(([title,links])=><div key={title}><h3>{title}</h3><div className={url==='/brands'?'brands-menu-grid':undefined}>{links.map(([label,href])=><a href={href} onClick={()=>setOpen('')} key={href}>{label}</a>)}</div></div>)}</div></>}
   </div>)}
  </nav>
 }
