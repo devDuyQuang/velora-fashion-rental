@@ -21,7 +21,9 @@ import {
   Trash2,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
+  CalendarDays,
   SlidersHorizontal,
 } from "lucide-react";
 import {
@@ -833,11 +835,74 @@ function Product({ product, initialMode, add, favorites, toggleFavorite }) {
   );
 }
 
+function DatePicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [year, month] = value.split("-").map(Number);
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date(year, month - 1, 1));
+  const root = React.useRef(null);
+  const trigger = React.useRef(null);
+  const titleId = React.useId();
+  const minimum = today();
+  const firstDay = (visibleMonth.getDay() + 6) % 7;
+  const daysInMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
+  const currentMonth = minimum.slice(0, 7);
+  const displayedMonth = `${visibleMonth.getFullYear()}-${String(visibleMonth.getMonth() + 1).padStart(2, "0")}`;
+  const moveMonth = (offset) => setVisibleMonth(current => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const close = event => {
+      if (event.type === "keydown" && event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        trigger.current?.focus();
+      } else if (event.type === "pointerdown" && !root.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div className="date-picker" ref={root}>
+      <button ref={trigger} type="button" className="date-picker-trigger" aria-label={`Delivery date: ${value.split("-").reverse().join("/")}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (!open) setVisibleMonth(new Date(year, month - 1, 1)); setOpen(current => !current); }}>
+        <span>{value.split("-").reverse().join("/")}</span><CalendarDays size={18} aria-hidden="true" />
+      </button>
+      {open && <div className="date-picker-calendar" role="dialog" aria-labelledby={titleId}>
+        <div className="date-picker-heading">
+          <button type="button" aria-label="Previous month" disabled={displayedMonth <= currentMonth} onClick={() => moveMonth(-1)}><ChevronLeft size={18} /></button>
+          <strong id={titleId} aria-live="polite">{visibleMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</strong>
+          <button type="button" aria-label="Next month" onClick={() => moveMonth(1)}><ChevronRight size={18} /></button>
+        </div>
+        <div className="date-picker-grid" aria-label="Days of the week">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => <span key={day}>{day}</span>)}
+          {Array.from({ length: firstDay }, (_, index) => <span key={`empty-${index}`} aria-hidden="true" />)}
+          {Array.from({ length: daysInMonth }, (_, index) => {
+            const day = index + 1;
+            const date = `${displayedMonth}-${String(day).padStart(2, "0")}`;
+            const label = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            return <button type="button" key={date} aria-label={label} aria-pressed={date === value} disabled={date < minimum} onClick={() => { onChange(date); setOpen(false); trigger.current?.focus(); }}>{day}</button>;
+          })}
+        </div>
+      </div>}
+    </div>
+  );
+}
+
 function Options({ product, initialMode, add, openGuide }) {
   const mode = "rent";
   const [size, setSize] = useState("");
   const [days, setDays] = useState(3);
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return [tomorrow.getFullYear(), String(tomorrow.getMonth() + 1).padStart(2, "0"), String(tomorrow.getDate()).padStart(2, "0")].join("-");
+  });
   const [error, setError] = useState("");
   const price = product.rent == null ? null : product.rent * days;
   const deposit = product.deposit;
@@ -848,6 +913,10 @@ function Options({ product, initialMode, add, openGuide }) {
         e.preventDefault();
         if (!size) {
           setError("Please select a size.");
+          return;
+        }
+        if (!date || date < today()) {
+          setError("Please select a delivery date that is today or later.");
           return;
         }
         add(
@@ -892,16 +961,10 @@ function Options({ product, initialMode, add, openGuide }) {
       {(
         <>
           <div className="fields">
-            <label>
-              Delivery date
-              <input
-                required
-                type="date"
-                min={today()}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </label>
+            <div className="delivery-field">
+              <span>Delivery date</span>
+              <DatePicker value={date} onChange={next => { setDate(next); setError(""); }} />
+            </div>
             <label>
               Rental period
               <select

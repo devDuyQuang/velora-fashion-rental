@@ -93,6 +93,22 @@ nav{gap:clamp(9px,1.25vw,19px);font-size:.79rem}
 .product-grid .product-image img{object-position:center top}
 .product-grid .product-image .alternate{transform-origin:center top}
 .rating{display:flex;align-items:center;gap:8px;color:var(--gold)}
+.fields .delivery-field{display:grid;gap:6px;flex:1;min-width:130px;font-size:.86rem;font-weight:600}
+.date-picker{position:relative;min-width:0}
+.date-picker-trigger,.options .fields select{width:100%;min-height:42px;border:1px solid #d3c8ba;border-radius:6px;background-color:#fff;color:var(--ink);font:inherit}
+.date-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;text-align:left}
+.date-picker-trigger svg{color:var(--gold)}
+.date-picker-calendar{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:min(300px,calc(100vw - 64px));padding:12px;background:#faf8f5;border:1px solid #dbc39e;border-radius:8px;box-shadow:0 12px 26px #21170b20}
+.date-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.date-picker-heading strong{font-size:.88rem}
+.date-picker-heading button{display:grid;place-items:center;width:36px;height:36px;border-radius:6px}
+.date-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.date-picker-grid>span{display:grid;place-items:center;min-height:30px;color:var(--muted);font-size:.68rem}
+.date-picker-grid>button{display:grid;place-items:center;min-width:0;min-height:36px;border-radius:6px;font-size:.8rem}
+.date-picker-grid>button:not(:disabled):hover,.date-picker-heading button:not(:disabled):hover{background:#f0e2cd}
+.date-picker-grid>button[aria-pressed=true],.date-picker-grid>button[aria-pressed=true]:hover{background:#1c1917;color:#fff}
+.date-picker-grid>button:disabled{color:#a7a099;opacity:.5}
+.date-picker button:focus-visible{outline:2px solid #9a7343!important;outline-offset:2px}
 .size-guide{margin:0 0 10px}
 .detail-frame,.thumb-image{overflow:hidden;background:var(--paper)}
 .detail-frame .detail-img{display:block;transition:transform .25s;object-position:center top}
