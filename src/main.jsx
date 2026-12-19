@@ -481,7 +481,6 @@ function Grid({ items, quick, favorites, toggleFavorite }) {
             <h3>
               <a href={`#/product/${p.id}/rent`}>{p.name}</a>
             </h3>
-            <p>{p.subtitle}</p>
             <RentalPrices product={p} />
             <div className="size-list">
               {p.sizes.map((s) => (
